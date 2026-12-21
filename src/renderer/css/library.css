@@ -1,0 +1,405 @@
+/* ---------- Library ---------- */
+.sidebar {
+  width: 240px; flex: none; background: var(--panel); border-right: 1px solid var(--line);
+  --nav-h: 48px; display: flex; flex-direction: column; position: relative; z-index: 2; /* z: the sort chain hangs over the seam */
+}
+.shelf-nav { height: var(--nav-h); flex: none; display: flex; align-items: center; gap: 4px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+.shelf-nav .icon-btn { flex: 1; height: 32px; color: var(--text); background: var(--panel-2); }
+.shelf-nav .icon-btn svg { width: 20px; height: 20px; stroke-width: 2.3; }
+.shelf-nav .icon-btn:hover:not(:disabled) { background: var(--panel-3); }
+.shelf-nav .icon-btn:disabled { opacity: .3; background: none; }
+/* Favorites: bottom of the Shelf, as tall as their list (up to half the Shelf, then they scroll). */
+.side-top { flex: none; max-height: 50%; margin-top: auto; overflow-y: auto; padding: 0 10px 14px; border-top: 1px solid var(--line); }
+.side-top > .side-group:first-child:not(.pinned) { margin-top: 14px; }
+/* Favorites stay frozen at the top while the tree scrolls under them (like a frozen header row). */
+.side-group.pinned {
+  position: sticky; top: 0; z-index: 1; margin: 0 -10px; padding: 14px 10px 10px;
+  background: var(--panel);
+}
+.side-group.pinned:has(~ .side-group:not([hidden])) { border-bottom: 1px solid var(--line); } /* only when something scrolls under it */
+.side-group.pinned + .side-group { margin-top: 12px; }
+.side-group + .side-group { margin-top: 18px; }
+.side-group h3 {
+  margin: 0 8px 6px; font-family: var(--font-display); font-size: 10.5px; text-transform: uppercase; letter-spacing: 1.1px;
+  color: var(--faint); font-weight: 700;
+}
+.side-list { list-style: none; margin: 0; padding: 0; }
+.side-list button {
+  width: 100%; display: flex; align-items: center; gap: 9px; text-align: left;
+  border: 0; background: none; color: var(--muted); padding: 6px 8px; border-radius: 7px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.side-list button span { overflow: hidden; text-overflow: ellipsis; }
+.side-list button svg { width: 16px; height: 16px; }
+.side-list button:hover { background: var(--panel-2); color: var(--text); }
+.side-list button.active { background: var(--accent-soft); color: var(--text); }
+.side-list button.active svg { color: var(--accent); }
+.side-empty { margin: 0 8px; color: var(--faint); font-size: 12px; }
+
+/* Folder tree (U.FolderTree): rows indent via inline padding-left; chevron rotates when open. */
+.tree ul { list-style: none; margin: 0; padding: 0; }
+.tree button { gap: 5px; padding-top: 4px; padding-bottom: 4px; }
+.tree .chev { flex: none; width: 14px; height: 14px; display: grid; place-items: center; border-radius: 4px; color: var(--faint); }
+.tree .chev::before { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg); transition: transform .15s; }
+.tree .chev:hover { background: var(--line); color: var(--text); }
+.tree li.open > button .chev::before { transform: rotate(45deg); }
+.tree li.leaf > button .chev { visibility: hidden; }
+.tree li.loading > button .chev { opacity: .4; }
+
+.lib-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.toolbar {
+  height: 48px; display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+  border-bottom: 1px solid var(--line); background: var(--panel);
+}
+.crumbs { flex: 1; min-width: 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+.crumbs button {
+  border: 0; background: none; color: var(--muted); padding: 4px 6px; border-radius: 6px;
+  max-width: 220px; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; min-width: 28px;
+}
+.crumbs button:last-child { color: var(--text); font-weight: 600; flex-shrink: 0; }
+.crumbs button:hover { background: var(--panel-3); color: var(--text); }
+.crumbs .root { display: flex; align-items: center; gap: 6px; }
+.crumbs .caret { width: 5px; height: 5px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); opacity: .7; }
+.crumbs .sep { color: var(--faint); padding: 0 1px; flex: none; }
+
+.subbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 14px;
+  border-bottom: 1px solid var(--line); background: var(--bg);
+}
+
+/* Layout switch (masonry / square grid): icon pills, highlight slides to the active one. */
+.seg { position: relative; display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--panel); }
+.seg::before {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 28px; height: 22px; border-radius: 6px;
+  background: var(--accent-soft); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .45);
+  transition: transform .24s cubic-bezier(.3, .7, .2, 1);
+}
+.seg[data-view="grid"]::before, .seg[data-i="1"]::before { transform: translateX(30px); }
+.seg.text::before { width: 34px; }
+.seg.text[data-i="1"]::before { transform: translateX(36px); }
+.seg.text button { width: 34px; font-size: 11px; font-weight: 600; }
+.seg button { position: relative; width: 28px; height: 22px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--faint); transition: color .15s; }
+.seg button:hover { color: var(--text); }
+.seg button[aria-checked="true"] { color: var(--accent); }
+.grid.square .tile .art > img { object-position: center 25%; } /* portrait crops keep heads */
+.seg svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+.grid-area { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+.grid-wrap { flex: 1; overflow-y: auto; padding: 16px; outline: none; position: relative; }
+/* "More below" hint: a fixed overlay (not a mask on the scroller, which would cost every scroll frame). */
+.grid-fade {
+  position: absolute; left: 0; right: 11px; bottom: 0; height: min(15%, 140px); pointer-events: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 35%, transparent) 50%, color-mix(in srgb, var(--bg) 85%, transparent));
+  transition: opacity .25s ease;
+}
+.grid-fade.off { opacity: 0; }
+/* Masonry: U.Masonry positions tiles absolutely and sets the container height. */
+.grid { position: relative; }
+.tile { position: absolute; left: 0; top: 0; border-radius: 8px; cursor: default; }
+.tile .art {
+  position: absolute; inset: 0; border-radius: 8px; overflow: hidden; display: grid; place-items: center;
+  background: repeating-conic-gradient(#1e2223 0 25%, #18191a 0 50%) 0 0 / 16px 16px;
+}
+.tile .art > img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .18s ease; }
+.tile .art > img.loaded { opacity: 1; }
+.tile .art > img.swap, .tile .art > img.instant, .mosaic img.instant { transition: none; } /* already seen / sharper replacement: no fade */
+.tile.noimg .art { background: var(--panel-2); }
+.tile .file-ico { width: 34%; height: 34%; color: var(--faint); stroke-width: 1.2; }
+.tile:not(.folder).selected .art { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+/* Selected pops: files lift (art scales + drop shadow; .tile's transform is the masonry position,
+   so only .art moves). */
+.tile:not(.folder) .art { transition: transform .18s cubic-bezier(.2, .75, .25, 1), box-shadow .18s ease; }
+.tile.selected { z-index: 1; }
+.tile:not(.folder).selected .art {
+  transform: scale(1.03);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent), 0 10px 28px rgba(0, 0, 0, .5);
+}
+/* .grid.spot .tile:not(.selected) { opacity: .82; }  dim-the-rest: tried 2026-12-21, off for now */
+
+/* Caption: the type tag is always shown; the name (+ its shade) on hover/selection, or always
+   (grid.names) as a row under the art. z-index 0: the shade (::before, z -1) stays above .art. */
+.cap {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; display: flex; align-items: center; gap: 6px;
+  padding: 18px 9px 7px 9px; font-size: 12px; color: #fff; white-space: nowrap; pointer-events: none;
+}
+.cap::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 0 0 8px 8px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .78)); opacity: 0; transition: opacity .12s;
+}
+.cap .nm { overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .12s; }
+.cap .ext { flex: none; box-shadow: 0 1px 6px rgba(0, 0, 0, .4); } /* readable on bright art without the shade */
+.grid.names .cap .ext { box-shadow: none; }
+.tile:hover .cap::before, .tile.selected .cap::before,
+.tile:hover .cap .nm, .tile.selected .cap .nm, .tile.noimg .cap .nm { opacity: 1; }
+.tile.noimg .cap { color: var(--text); }
+.grid.names .tile:not(.folder) .art { bottom: 26px; }
+.grid.names .cap { height: 26px; padding: 0 2px; color: var(--muted); }
+.grid.names .cap::before { display: none; }
+.grid.names .cap .nm { opacity: 1; }
+.grid.names .tile.selected .cap { color: var(--text); }
+
+/* Section titles (Folders / Files). */
+.sec-head {
+  position: absolute; left: 0; top: 0; display: flex; align-items: flex-end; gap: 8px; padding: 0 2px 8px;
+  font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--faint);
+  border-bottom: 1px solid var(--line);
+}
+.sec-head b { font-weight: 600; color: var(--muted); letter-spacing: 0; }
+
+/* Folder tiles: a folder silhouette (tab + body), warm icon, solid name bar, preview mosaic. */
+.tile.folder { --fbg: #252b2c; --fline: #353e3f; }
+.tile.folder::before {
+  content: ""; position: absolute; left: 0; top: 0; width: 40%; height: 14px;
+  background: var(--fbg); border: 1px solid var(--fline); border-bottom: 0; border-radius: 8px 8px 0 0;
+}
+.fbody {
+  position: absolute; inset: 8px 0 0 0; display: flex; flex-direction: column; gap: 6px; padding: 6px 6px 0;
+  background: var(--fbg); border: 1px solid var(--fline); border-radius: 0 9px 9px 9px;
+}
+.tile.folder:hover { --fbg: #2c3435; --fline: #46514f; }
+.tile.folder.selected { --fbg: #1d3d3c; --fline: var(--accent); }
+.fbody .mosaic { position: relative; flex: 1; border-radius: 6px; background: #1c2021; }
+.fname { height: 30px; flex: none; display: flex; align-items: center; gap: 7px; padding: 0 4px 4px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.fname svg { width: 16px; height: 16px; flex: none; color: #f3c562; fill: rgba(243, 197, 98, .25); }
+.fname .nm { overflow: hidden; text-overflow: ellipsis; }
+.fname .n { margin-left: auto; color: var(--faint); font-weight: 400; font-size: 11.5px; }
+
+/* Folder colour (right-click > Color): cards colour only the name bar (selection outline stays readable);
+   tree rows get the same colour as an underline on the name. */
+[data-color="red"] { --ftag: #e5534b; }
+[data-color="orange"] { --ftag: #ef9a4a; }
+[data-color="yellow"] { --ftag: #e6c84f; }
+[data-color="green"] { --ftag: #5fb870; }
+[data-color="blue"] { --ftag: #5b9cf0; }
+.tile.folder[data-color] .fname { margin: 0 -6px; padding: 0 10px; border-radius: 0 0 8px 8px; background: var(--ftag); color: #17130f; }
+.tile.folder[data-color] .fname svg { color: rgba(0, 0, 0, .62); fill: rgba(0, 0, 0, .12); }
+.tile.folder[data-color] .fname .n { color: rgba(0, 0, 0, .55); }
+
+
+/* Tree ↔ cards sync (js/shelf.js): colour underline, mirrored hover (.linked), picked card's row. */
+.tree button[data-color] > span:last-child { padding-bottom: 1px; box-shadow: inset 0 -2px 0 var(--ftag); }
+.tree button.linked { background: var(--panel-2); color: var(--text); }
+.tree button.picked { box-shadow: inset 0 0 0 1px var(--accent); color: var(--text); }
+.tile.folder.linked { --fbg: #2c3435; --fline: #46514f; }
+
+/* Shelf cards: under the nav row, filling the space above Favorites. Header = controls (dbl-click folds). */
+.fpane { flex: 1; min-height: 140px; display: flex; flex-direction: column; }
+.fp-head {
+  position: relative; flex: none; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 18px 0 6px;
+  background: var(--bg); user-select: none;
+}
+.fpane:not(.folded) .fp-head { border-bottom: 1px solid var(--line); }
+.fpane.folded { flex: none; min-height: 0; }
+.fp-fold { width: 20px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--faint); display: grid; place-items: center; cursor: pointer; }
+.fp-fold:hover { background: var(--line); color: var(--text); }
+.fp-fold .chev { width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .15s; }
+.fpane.folded .fp-fold .chev { transform: rotate(-45deg); }
+.fp-name {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text);
+  font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase;
+}
+.fp-count { margin-right: auto; font-size: 11px; font-weight: 600; color: var(--muted); }
+.fp-head select { width: 82px; padding: 2px 4px; font-size: 11.5px; cursor: pointer; }
+.fp-dir { width: 22px; height: 22px; flex: none; padding: 0; border: 1px solid var(--line-2); border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.fp-dir:hover { color: var(--text); border-color: var(--faint); }
+.fp-list { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 10px 14px; display: flex; flex-direction: column; gap: 10px; }
+.fpane.folded .fp-list { display: none; }
+.fp-list .tile.folder { position: relative; flex: none; width: 100%; aspect-ratio: 16 / 10; }
+.fp-empty { margin: 24px 0; text-align: center; font-size: 12px; color: var(--faint); }
+
+/* Chain on the sidebar | grid seam: links the folder sort to the file sort (like a layer/mask link). */
+.sort-link {
+  position: absolute; right: -12px; top: 50%; margin-top: -11px; z-index: 3;
+  width: 22px; height: 22px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--line-2); background: var(--panel-2); color: var(--faint); transition: color .15s, border-color .15s;
+}
+.sort-link:hover { color: var(--text); border-color: var(--faint); }
+.sort-link.on { color: var(--accent); }
+.sort-link svg { width: 13px; height: 13px; stroke-width: 2.2; overflow: visible; }
+.sort-link path { transition: transform .18s ease; }
+.sort-link:not(.on) .ch-a { transform: translate(2px, -2px); }
+.sort-link:not(.on) .ch-b { transform: translate(-2px, 2px); }
+
+/* Mosaic: up to 4 newest images inside a folder. */
+.mosaic { display: grid; place-items: center; gap: 2px; overflow: hidden; }
+.mosaic .folder-ico { width: 34%; height: 34%; color: #f3c562; stroke-width: 1.2; opacity: .55; }
+.mosaic .folder-ico path:first-child { fill: rgba(243, 197, 98, .12); }
+.mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .18s; }
+.mosaic img.loaded { opacity: 1; }
+.mosaic.n2 { grid-template-columns: 1fr 1fr; }
+.mosaic.n3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+.mosaic.n3 img:first-child { grid-row: span 2; }
+.mosaic.n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.mosaic:is(.n1, .n2, .n3, .n4) { place-items: stretch; }
+
+.statusbar {
+  height: 28px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 14px;
+  border-top: 1px solid var(--line); background: var(--panel); color: var(--muted); font-size: 12px;
+  white-space: nowrap; overflow: hidden;
+}
+.statusbar strong { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+
+.empty { text-align: center; color: var(--muted); padding: 80px 20px; }
+.empty h2 { font-family: var(--font-display); color: var(--text); font-weight: 600; font-size: 16px; margin: 0 0 6px; }
+.empty p { margin: 0 0 16px; }
+
+/* ---------- Quick look ---------- */
+.quicklook {
+  position: fixed; inset: 0; z-index: 20; background: rgba(8, 10, 10, .92);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px;
+}
+.quicklook img { max-width: 100%; max-height: calc(100% - 40px); object-fit: contain; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.ql-caption { color: var(--muted); font-size: 12px; }
+.ql-caption strong { color: var(--text); }
+
+
+/* FLIP glide while the masonry rearranges (Masonry._flip toggles .flip). */
+.tile { transform-origin: 0 0; }
+.grid.flip .tile { transition: transform .26s cubic-bezier(.2, .75, .25, 1); }
+/* Drag-select box (U.Selection.marquee), in grid content coordinates. */
+.marquee { position: absolute; z-index: 5; pointer-events: none; border: 1px solid var(--accent); border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.grid-wrap { user-select: none; }
+/* Live Ctrl+wheel zoom: the whole grid scales around the cursor (Masonry.zoomPreview). */
+.grid.zooming { transition: transform .14s cubic-bezier(.2, .75, .25, 1); will-change: transform; }
+/* References switch (js/tags.js): a text pill, unlike the Safe-mode eye. Hidden (pressed) =
+   picture slashed + "Refs" struck through, muted; shown = plain and readable. */
+.refs-pill {
+  height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 11px 0 9px; border-radius: 20px;
+  border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 600;
+  margin-right: 6px; transition: color .15s, background .15s;
+}
+.refs-pill svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.refs-pill .slash { display: none; }
+.refs-pill:hover { border-color: var(--faint); }
+.refs-pill[aria-pressed="true"] { background: transparent; color: var(--faint); border-style: dashed; }
+.refs-pill[aria-pressed="true"] span { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.refs-pill[aria-pressed="true"] .slash { display: block; }
+.refs-pill[aria-pressed="true"]:hover { color: var(--text); }
+.eye-toggle svg { stroke-linejoin: round; }
+
+/* ---------- Duplicate finder (js/dupes.js) ---------- */
+dialog.dupes { width: min(980px, calc(100vw - 60px)); }
+.dp-list {
+  height: min(600px, calc(100vh - 200px)); overflow-y: auto; outline: none; margin-top: 10px; padding: 4px 20px 14px;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.dp-group { padding: 12px 0 14px; border-bottom: 1px solid var(--line); }
+.dp-group:last-child { border-bottom: 0; }
+.dp-group h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
+.dp-group h3 span { color: var(--faint); font-weight: 400; }
+.dp-row { display: grid; grid-template-columns: repeat(auto-fill, 150px); gap: 12px; }
+.dp-copy { position: relative; display: flex; flex-direction: column; gap: 4px; border: 0; background: none; padding: 0; color: var(--muted); text-align: left; min-width: 0; }
+.dp-copy .pk-art { width: 150px; transition: box-shadow .15s, opacity .15s; }
+.dp-copy:hover .pk-art { box-shadow: 0 0 0 1px var(--line-2); }
+.dp-copy:hover .pk-name { color: var(--text); }
+.dp-copy .pk-sub { margin-top: 0; }
+.dp-mark {
+  position: absolute; top: 6px; left: 6px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+  background: rgba(10, 12, 12, .75); color: var(--ok);
+}
+.dp-copy.marked .dp-mark { color: var(--danger); }
+.dp-copy.marked .pk-art { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--danger); opacity: .55; }
+.dp-copy.marked .pk-name { text-decoration: line-through; }
+.dp-info { align-self: center; font-size: 12px; color: var(--muted); }
+
+/* ---------- Paste / drop to save (js/incoming.js) ---------- */
+#gridWrap.drop-in { box-shadow: inset 0 0 0 2px var(--accent); background: rgba(var(--accent-rgb), .06); }
+.tile.folder.drop-in { --fbg: #1d3d3c; --fline: var(--accent); }
+
+/* ---------- Stacks (library.js stackify): versions of one piece under one tile ---------- */
+/* Folded cover: two paper edges peeking out top-right. Unfolded: cover + members share a tint ring. */
+.tile.stack:not(.open)::before, .tile.stack:not(.open)::after {
+  content: ""; position: absolute; inset: 0; border-radius: 8px; z-index: -1; pointer-events: none;
+  background: var(--panel-3); border: 1px solid var(--line-2);
+}
+.tile.stack:not(.open)::before { transform: translate(4px, -4px); }
+.tile.stack:not(.open)::after { transform: translate(8px, -8px); opacity: .55; }
+.stack-badge {
+  position: absolute; top: 7px; right: 7px; z-index: 2; display: flex; align-items: center; gap: 4px;
+  padding: 3px 8px 3px 6px; border: 0; border-radius: 20px; font: 600 11.5px/1 inherit; cursor: pointer;
+  background: rgba(10, 12, 12, .78); color: var(--text); box-shadow: 0 1px 6px rgba(0, 0, 0, .4);
+}
+.stack-badge svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.stack-badge:hover { background: var(--accent); color: var(--accent-ink); }
+.tile.stack.open .stack-badge { background: var(--accent); color: var(--accent-ink); }
+.tile.stack.open .art, .tile.in-stack .art { outline: 2px solid rgba(var(--accent-rgb), .55); outline-offset: 2px; }
+
+/* ---------- Rename pop-up (js/rename.js) ---------- */
+dialog.rename { width: min(440px, calc(100vw - 60px)); }
+.rn-body { padding: 10px 20px 0; }
+.rn-input { width: 100%; font-size: 14px; padding: 8px 10px; }
+dialog.rename.batch { width: min(620px, calc(100vw - 60px)); }
+.br-fields { display: flex; gap: 10px; }
+.br-field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.br-field.grow { flex: 1; }
+.br-start { width: 90px; font-size: 14px; padding: 8px 10px; }
+.br-hint { margin: 8px 0 10px; font-size: 11.5px; color: var(--faint); }
+.br-list {
+  list-style: none; margin: 0; padding: 6px; max-height: 260px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+  font-size: 12.5px;
+}
+.br-list li { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 4px 6px; border-radius: 5px; }
+.br-list li:nth-child(odd) { background: rgba(255, 255, 255, .02); }
+.br-list li.member .br-old { padding-left: 14px; }
+.br-list li.member .br-old::before { content: '↳ '; color: var(--faint); }
+.br-old, .br-new { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.br-old { color: var(--muted); }
+.br-new { color: var(--text); font-weight: 600; }
+.br-arrow { color: var(--faint); }
+.rn-err { min-height: 16px; margin: 6px 0 0; font-size: 12px; color: var(--danger); }
+
+/* ---------- Subbar groups: hidden (Refs, Safe) · tools (dupes, stacks) · view (names, subfolders, layout, size) ---------- */
+.subbar { flex-wrap: nowrap; gap: 10px; }
+.bar-group { display: flex; align-items: center; gap: 4px; flex: none; }
+.bar-group + .bar-group { padding-left: 10px; border-left: 1px solid var(--line); }
+.bar-group .refs-pill { margin-right: 0; }
+.bar-group .slider { margin-left: 6px; }
+.subbar .slider input { width: 90px; }
+.subbar .select > span { display: none; } /* "Sort" says itself: the select reads "Name / Date modified…" */
+
+/* ---------- One search box (js/filterbar.js): chips + text + suggestions ---------- */
+.filterbar {
+  position: relative; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 220px; max-width: 460px;
+  min-height: 32px; padding: 3px 4px 3px 30px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--bg); cursor: text;
+}
+.filterbar:focus-within { border-color: var(--accent); }
+.filterbar.on { background: color-mix(in srgb, var(--accent) 6%, var(--bg)); }
+.filterbar > svg { position: absolute; left: 9px; top: 8px; width: 15px; height: 15px; color: var(--faint); fill: none; stroke: currentColor; stroke-width: 1.8; pointer-events: none; }
+.fb-chips { display: contents; }
+.filterbar input { flex: 1; min-width: 120px; border: 0; background: none; padding: 3px 2px; }
+.fb-chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 2px 0 8px; border-radius: 11px;
+  background: var(--panel-3); color: var(--text); font-size: 12px; white-space: nowrap;
+}
+.fb-chip .dot { background: var(--c); }
+.fb-chip button { border: 0; background: none; color: var(--faint); width: 18px; height: 18px; border-radius: 9px; line-height: 1; }
+.fb-chip button:hover { background: var(--line-2); color: var(--text); }
+.fb-join { border: 0; background: none; color: var(--faint); font-size: 11px; font-weight: 600; padding: 2px 3px; border-radius: 5px; }
+.fb-join:hover { color: var(--accent); background: var(--accent-soft); }
+.fb-btn { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--faint); }
+.fb-btn:hover { background: var(--panel-3); color: var(--text); }
+.fb-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.fb-suggest {
+  position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; max-height: 320px; overflow-y: auto;
+  list-style: none; margin: 0; padding: 4px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--panel-2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+.fb-suggest li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+.fb-suggest li.hi { background: var(--accent-soft); color: var(--text); }
+.fb-suggest li .dot { background: var(--c); }
+.fb-suggest li b { margin-left: auto; font-weight: 500; font-size: 11px; color: var(--faint); }
+.fb-suggest li.ty span { padding-left: 16px; } /* lines up with the tag names after their dot */
+
+/* ---------- Tag dots on tiles (own tags; Tags panel switch) ---------- */
+.tdots {
+  position: absolute; top: 7px; left: 7px; z-index: 2; display: flex; gap: 3px; padding: 3px 4px; border-radius: 10px;
+  background: rgba(10, 12, 12, .7); pointer-events: auto;
+}
+.tdots i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.fbody .tdots { top: 12px; left: 12px; }
+
+/* Saved views in Favorites */
+#favList .view-fav svg { color: var(--accent); }
+#favList .view-fav .tag-input { flex: 1; min-width: 0; padding: 2px 6px; }

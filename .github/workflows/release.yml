@@ -1,0 +1,41 @@
+# Builds the Windows installer and publishes it as a GitHub Release when a version tag is pushed:
+#   (bump "version" in package.json + js/changelog.js, commit)  git tag v0.3.0  git push --tags
+# Installed copies of Folio find the new release on their next update check (see RELEASING.md).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # create the release + upload the installer
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Tag must match package.json version
+        shell: bash
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then echo "Tag $GITHUB_REF_NAME does not match package.json version $v"; exit 1; fi
+
+      - name: Install
+        run: npm ci
+
+      - name: Restore the brand font (encrypted in build/fonts.enc)
+        run: node scripts/fonts.js unpack
+        env:
+          FONTS_KEY: ${{ secrets.FONTS_KEY }}
+
+      - name: Build installer and publish the release
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

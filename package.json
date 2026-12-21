@@ -1,0 +1,80 @@
+{
+  "name": "easel",
+  "productName": "Folio.",
+  "version": "0.2.0",
+  "description": "A stripped-down art file browser with a commission board, for Windows.",
+  "author": "luisdsanchez",
+  "repository": "github:luisdsanchez/Folio",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test:thumbs": "electron scripts/test-thumbs.js",
+    "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always",
+    "test:update": "node scripts/test-update.js"
+  },
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "electron@45.8.2": true,
+    "electron-winstaller": false
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "sharp": "^0.35.6"
+  },
+  "build": {
+    "appId": "com.luisdsanchez.folio",
+    "productName": "Folio",
+    "artifactName": "Folio-Setup-${version}.${ext}",
+    "extraMetadata": {
+      "name": "folio"
+    },
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "build/icon.png",
+      "package.json",
+      "!**/*.map"
+    ],
+    "asarUnpack": [
+      "node_modules/sharp/**/*",
+      "node_modules/@img/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "shortcutName": "Folio"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "luisdsanchez",
+        "repo": "Folio",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

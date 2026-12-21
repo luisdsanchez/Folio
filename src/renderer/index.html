@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' easel: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Folio.</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/library.css">
+  <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/inspector.css">
+  <link rel="stylesheet" href="css/debug.css">
+  <link rel="stylesheet" href="css/settings.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="Folio."><img src="img/logo.svg" alt="" draggable="false"><span>Folio<span class="dot">.</span></span></div>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button class="tab" role="tab" id="tabLibrary" data-view="library" aria-selected="true">Library</button>
+      <button class="tab" role="tab" id="tabBoard" data-view="board" aria-selected="false">Commissions <span class="tab-count" id="boardCount"></span></button>
+    </nav>
+    <div class="spacer"></div>
+    <button class="icon-btn top-gear" id="btnSettings" title="Settings (Ctrl+,)" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M10.3 3.6a1.8 1.8 0 0 1 3.4 0l.3.9a1.8 1.8 0 0 0 2.5 1l.8-.4a1.8 1.8 0 0 1 2.4 2.4l-.4.8a1.8 1.8 0 0 0 1 2.5l.9.3a1.8 1.8 0 0 1 0 3.4l-.9.3a1.8 1.8 0 0 0-1 2.5l.4.8a1.8 1.8 0 0 1-2.4 2.4l-.8-.4a1.8 1.8 0 0 0-2.5 1l-.3.9a1.8 1.8 0 0 1-3.4 0l-.3-.9a1.8 1.8 0 0 0-2.5-1l-.8.4a1.8 1.8 0 0 1-2.4-2.4l.4-.8a1.8 1.8 0 0 0-1-2.5l-.9-.3a1.8 1.8 0 0 1 0-3.4l.9-.3a1.8 1.8 0 0 0 1-2.5l-.4-.8a1.8 1.8 0 0 1 2.4-2.4l.8.4a1.8 1.8 0 0 0 2.5-1z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </header>
+
+  <main>
+    <!-- LIBRARY -->
+    <section class="view" id="viewLibrary" aria-labelledby="tabLibrary">
+      <aside class="sidebar" aria-label="Shelf">
+        <div class="shelf-nav">
+          <button class="icon-btn" id="btnBack" title="Back (Alt+←)" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button class="icon-btn" id="btnForward" title="Forward (Alt+→)" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+          <button class="icon-btn" id="btnUp" title="Up a folder (Backspace)" aria-label="Up a folder"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+        </div>
+        <!-- Shelf cards: the open folder's subfolders, under the nav. Header = controls (double-click folds). Fills the space above Favorites. -->
+        <div class="fpane" id="fpane">
+          <div class="fp-head" id="fpHead" title="Double-click to fold">
+            <button class="fp-fold" id="fpFold" aria-label="Fold folder cards"><span class="chev"></span></button>
+            <span class="fp-name" id="fpName"></span>
+            <b class="fp-count" id="fpCount"></b>
+            <select id="folderSortKey" aria-label="Sort folders by"></select>
+            <button class="fp-dir" id="folderSortDir" aria-label="Toggle folder sort direction">↑</button>
+            <button class="sort-link" id="sortLink" aria-label="Link folder and file sorting" aria-pressed="true"><svg viewBox="0 0 24 24"><path class="ch-a" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path class="ch-b" d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+          </div>
+          <div class="fp-list" id="folderList" data-scroller></div>
+        </div>
+        <div class="side-top">
+        <div class="side-group pinned">
+          <h3>Favorites</h3>
+          <ul id="favList" class="side-list"></ul>
+          <p class="side-empty" id="favEmpty">Star a folder to pin it here.</p>
+        </div>
+        <div class="side-group" id="treeGroup" hidden>
+          <h3>Folders</h3>
+          <ul id="folderTree" class="side-list tree"></ul>
+        </div>
+        </div>
+      </aside>
+
+      <div class="lib-main">
+        <div class="toolbar">
+          <div class="crumbs" id="crumbs"></div>
+          <button class="icon-btn star" id="btnStar" title="Add folder to favorites" aria-label="Add folder to favorites" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
+          <div class="filterbar" id="filterBar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <div class="fb-chips" id="fbChips"></div>
+            <input id="libSearch" type="text" autocomplete="off" spellcheck="false" placeholder="Search this folder (#tag, .type)" aria-label="Search names, #tags and .types">
+            <button class="fb-btn" id="fbSave" hidden title="Save this filtered view to Favorites" aria-label="Save view to Favorites"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
+            <button class="fb-btn" id="fbClear" hidden title="Clear the filter  (Esc)" aria-label="Clear the filter"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+            <ul class="fb-suggest" id="fbSuggest" role="listbox" hidden></ul>
+          </div>
+          <button class="icon-btn" id="btnInspector" title="Info panel (I)" aria-label="Toggle info panel" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+        </div>
+        <div class="subbar">
+          <label class="select">
+            <span>Sort</span>
+            <select id="sortKey" aria-label="Sort by">
+              <option value="name">Name</option>
+              <option value="mtime">Date modified</option>
+              <option value="ctime">Date created</option>
+              <option value="size">Size</option>
+              <option value="ext">Type</option>
+            </select>
+          </label>
+          <button class="chip-btn" id="sortDir" title="Toggle sort direction" aria-label="Toggle sort direction">↑ Asc</button>
+          <div class="spacer"></div>
+          <div class="bar-group" aria-label="What's hidden">
+            <button class="refs-pill" id="btnRefs" aria-pressed="true" aria-label="Hide references"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/><path class="slash" d="M4 3.5l16 17"/></svg><span>Refs</span></button>
+            <button class="eye-toggle" id="btnSafe" aria-pressed="false" aria-label="Safe mode"><svg class="eye" viewBox="0 0 24 24"><path d="M2.5 12C3.5 9.2 7 5 12 5s8.5 4.2 9.5 7c-1 2.8-4.5 7-9.5 7s-8.5-4.2-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-shut" viewBox="0 0 24 24"><path d="M3 10c2.4 3.4 5.4 5 9 5s6.6-1.6 9-5"/><path d="M5.8 13.3l-1.6 2.1M9.2 14.6l-.7 2.5M14.8 14.6l.7 2.5M18.2 13.3l1.6 2.1"/></svg></button>
+          </div>
+          <div class="bar-group" aria-label="Tools">
+            <button class="eye-toggle" id="btnDupes" title="Find duplicates: exact copies in this folder and all subfolders" aria-label="Find duplicates"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+            <button class="eye-toggle" id="btnStacks" aria-pressed="true" aria-label="Stack versions"><svg viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12.5l8.5 4.5 8.5-4.5"/><path d="M3.5 16.5l8.5 4.5 8.5-4.5" opacity=".55"/></svg></button>
+          </div>
+          <div class="bar-group" aria-label="View">
+            <button class="eye-toggle" id="btnNames" aria-pressed="false" title="Always show names under tiles" aria-label="Always show names"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M6 19h12"/></svg></button>
+            <div class="seg" id="deepMode" role="radiogroup" aria-label="Which files">
+            <button data-deep="0" role="radio" title="This folder only" aria-label="This folder only"><svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.2h9A1.5 1.5 0 0 1 21 9.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg></button>
+            <button data-deep="1" role="radio" title="This folder and all subfolders" aria-label="This folder and all subfolders"><svg viewBox="0 0 24 24"><path d="M6 4h3.5l1.5 1.6h5"/><path d="M3 9.5A1.5 1.5 0 0 1 4.5 8h4l2 2.2h9A1.5 1.5 0 0 1 21 11.7v6.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg></button>
+          </div>
+            <div class="seg" id="viewMode" role="radiogroup" aria-label="Layout">
+            <button data-view="masonry" role="radio" title="Masonry: natural shapes" aria-label="Masonry"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="4" y="16" width="7" height="4" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="12" width="7" height="8" rx="1.5"/></svg></button>
+            <button data-view="grid" role="radio" title="Square grid" aria-label="Square grid"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
+          </div>
+          <label class="slider" title="Thumbnail size">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="6" height="6" rx="1"/></svg>
+            <input type="range" id="tileSize" min="110" max="320" step="1" aria-label="Thumbnail size">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          </label>
+          </div>
+        </div>
+        <div class="grid-area">
+          <div class="grid-wrap" id="gridWrap" tabindex="0" aria-label="Files">
+            <div class="grid" id="grid"></div>
+            <div class="empty" id="libEmpty" hidden></div>
+          </div>
+          <div class="grid-fade off" id="gridFade" aria-hidden="true"></div>
+        </div>
+        <footer class="statusbar" id="status"></footer>
+      </div>
+      <aside class="rpanel closed" id="rpanel" aria-label="Details and tags">
+        <div class="inspector" id="inspector" data-scroller></div>
+        <section class="tagpanel" aria-label="Tags">
+          <div class="type-list" id="typeList" aria-label="File types (this folder and all subfolders)" hidden></div>
+          <div class="tp-head">
+            <h3>Tags</h3>
+            <button class="tp-dots" id="btnDots" aria-pressed="true" aria-label="Tag dots on tiles"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="11" cy="8.5" r="1.6" fill="currentColor"/></svg></button>
+            <div class="seg text" id="tagMatch" role="radiogroup" aria-label="Files with any or all picked tags" title="Several tags picked: files with any of them, or all of them">
+              <button data-m="any" role="radio">Any</button><button data-m="all" role="radio">All</button>
+            </div>
+          </div>
+          <ul class="side-list tag-list" id="tagList" data-scroller></ul>
+          <button class="tag-new" id="tagNew" title="New tag (drop files here to tag them with it)">+ New tag</button>
+        </section>
+      </aside>
+    </section>
+
+    <!-- COMMISSIONS -->
+    <section class="view" id="viewBoard" aria-labelledby="tabBoard" hidden>
+      <div class="toolbar board-bar">
+        <h1>Commissions</h1>
+        <div class="spacer"></div>
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+          <input id="boardSearch" type="search" placeholder="Find a commission" aria-label="Search commissions">
+        </div>
+        <div class="seg" id="boardDensity" role="radiogroup" aria-label="Card size">
+          <button data-d="full" role="radio" title="Full cards: the whole artwork" aria-label="Full cards"><svg viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="12" rx="1.5"/><path d="M6 19h12M6 21.5h7"/></svg></button>
+          <button data-d="glow" role="radio" title="Condensed with the art's colours as a glow" aria-label="Condensed with a colour glow"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="7" rx="2"/><rect x="3.5" y="14" width="17" height="7" rx="2"/><circle cx="7.5" cy="8" r="1.6" fill="currentColor"/><circle cx="7.5" cy="17.5" r="1.6" fill="currentColor"/></svg></button>
+          <button data-d="text" role="radio" title="Condensed, text only" aria-label="Condensed, text only"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="7" rx="2"/><rect x="3.5" y="14" width="17" height="7" rx="2"/></svg></button>
+        </div>
+        <button class="icon-btn" id="btnWatermark" title="Watermark logo for client previews" aria-label="Watermark logo"><svg viewBox="0 0 24 24"><path d="M12 3.5c3 3.6 5.5 6.6 5.5 9.7a5.5 5.5 0 0 1-11 0c0-3.1 2.5-6.1 5.5-9.7z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.4"/></svg></button>
+        <button class="btn" id="btnAddColumn">+ Column</button>
+        <button class="btn primary" id="btnNewCard">+ New commission</button>
+      </div>
+      <div class="columns" id="columns"></div>
+      <footer class="statusbar"><strong id="boardSub"></strong><span class="spacer"></span><span class="status-hint">Drop a file or folder from Explorer onto a column to start a commission</span></footer>
+    </section>
+  </main>
+
+  <!-- Commission editor -->
+  <dialog id="cardDialog" class="ed" aria-labelledby="cardDialogTitle">
+    <form id="cardForm" method="dialog">
+      <div class="dlg-head">
+        <h2 id="cardDialogTitle" class="ed-kind">New commission</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="ed-body">
+        <!-- Left: the artwork and everything file-related -->
+        <aside class="ed-files">
+          <div class="dlg-preview" id="cardPreview"></div>
+          <div class="ed-file" id="edArt">
+            <img class="ed-ico" id="cardLinkIco" alt="">
+            <div class="ed-file-text"><div class="link-path" id="cardLinkPath">Nothing linked yet</div><div class="ed-file-sub" id="cardLinkSub">Artwork</div></div>
+            <div class="ed-file-acts"><button type="button" class="btn small" id="btnLinkFile" title="Link one artwork file">File</button>
+            <button type="button" class="btn small" id="btnLinkFolder" title="Link a folder: the card follows the newest artwork in it">Folder</button>
+            <button type="button" class="icon-btn small" id="btnLinkClear" title="Unlink" aria-label="Unlink"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          </div>
+          <div class="ed-file" id="edPur">
+            <img class="ed-ico" id="cardPurIco" alt="">
+            <div class="ed-file-text"><div class="link-path" id="cardPurPath">None</div><div class="ed-file-sub">PureRef board</div></div>
+            <div class="ed-file-acts"><button type="button" class="btn small" id="btnPurOpen">Open</button>
+            <button type="button" class="btn small" id="btnPurPick">Change</button>
+            <button type="button" class="icon-btn small" id="btnPurClear" title="No PureRef board" aria-label="No PureRef board"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          </div>
+          <div class="ed-hist">
+            <div class="ed-label">Save history <b class="hist-count" id="histCount"></b></div>
+            <div class="hist-strip" id="histStrip"></div>
+          </div>
+          <div class="ed-deliver">
+            <button type="button" class="btn small" id="btnExportWip">Export client preview</button>
+            <button type="button" class="btn small" id="btnCollage">Progress collage</button>
+          </div>
+        </aside>
+        <!-- Right: the deal -->
+        <div class="ed-main">
+          <input class="ed-title" name="title" required maxlength="200" placeholder="Commission title" aria-label="Title">
+          <label class="ed-row"><span>Client</span><input name="client" maxlength="200" placeholder="Name or @handle"></label>
+          <div class="ed-row"><span>Price</span>
+            <div class="ed-inline">
+              <input name="price" class="ed-price" maxlength="40" placeholder="0 USD">
+              <label class="switch"><input type="checkbox" name="paid"><i></i><b>Paid</b></label>
+            </div>
+          </div>
+          <label class="ed-row"><span>Due</span>
+            <div class="ed-inline"><input name="due" type="hidden"><em class="ed-when" id="edWhen"></em></div>
+          </label>
+          <label class="ed-row"><span>Started</span>
+            <div class="ed-inline"><input name="started" type="hidden"><em class="ed-when" id="edAge"></em></div>
+          </label>
+          <div class="ed-row"><span>Status</span>
+            <div class="ed-status" id="edStatus" role="radiogroup" aria-label="Status"></div>
+            <select name="column" hidden></select>
+          </div>
+          <label class="ed-row ed-notes"><span>Notes</span><textarea name="notes" maxlength="5000" placeholder="Brief, references, revisions…"></textarea></label>
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn danger ghost" id="btnDeleteCard">Delete</button>
+        <div class="spacer"></div>
+        <span class="ed-keys">Ctrl+Enter to save</span>
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Quick look -->
+  <div class="quicklook" id="quicklook" hidden>
+    <img id="qlImg" alt="">
+    <div class="ql-caption" id="qlCaption"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="js/util.js"></script>
+  <script src="js/smooth.js"></script>
+  <script src="js/confirm.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/masonry.js"></script>
+  <script src="js/selection.js"></script>
+  <script src="js/foldertree.js"></script>
+  <script src="js/quicklook.js"></script>
+  <script src="js/tags.js"></script>
+  <script src="js/types.js"></script>
+  <script src="js/tagpick.js"></script>
+  <script src="js/filterbar.js"></script>
+  <script src="js/inspector.js"></script>
+  <script src="js/shelf.js"></script>
+  <script src="js/incoming.js"></script>
+  <script src="js/rename.js"></script>
+  <script src="js/batchrename.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/picker.js"></script>
+  <script src="js/dupes.js"></script>
+  <script src="js/deliver.js"></script>
+  <script src="js/datepick.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/debug.js"></script>
+  <script src="js/shortcuts.js"></script>
+  <script src="js/changelog.js"></script>
+  <script src="js/update.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

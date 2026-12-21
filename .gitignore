@@ -1,0 +1,21 @@
+node_modules/
+dist/
+thumb-test-out/
+test-update/
+
+# Aktiv Grotesk comes from Adobe Fonts (Creative Cloud): its files must not be shared, not even
+# encrypted inside the app, until that's cleared. Builds fall back to Segoe UI.
+src/renderer/fonts/
+Aktiv.Grotesk.zip
+fonts.key
+build/fonts.enc
+
+# Agent notes (local only)
+CLAUDE.md
+
+# Old single-file prototype
+commission-tracker-0.0.1.html
+
+# Local tools
+.claude/settings.local.json
+*.log

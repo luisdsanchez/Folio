@@ -1,0 +1,176 @@
+/* Display face (branding, headers, big titles). Body text stays Segoe UI. Local file: no swap flash. */
+@font-face { font-family: "Aktiv Grotesk"; src: url("../fonts/AktivGrotesk-Medium.otf") format("opentype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Aktiv Grotesk"; src: url("../fonts/AktivGrotesk-Bold.otf") format("opentype"); font-weight: 600 700; font-display: block; }
+@font-face { font-family: "Aktiv Grotesk"; src: url("../fonts/AktivGrotesk-XBold.otf") format("opentype"); font-weight: 800; font-display: block; }
+
+:root {
+  --bg: #1a1a1d;
+  --panel: #1f2223;
+  --panel-2: #24292a;
+  --panel-3: #2b3233;
+  --line: #272d2e;
+  --line-2: #364041;
+  --text: #ebe9e6; /* cream from the orange palette (green theme had mint #daf7f5) */
+  --muted: #8fa8a6;
+  --faint: #5f7270;
+  --accent: #2a928f;
+  --accent-rgb: 42, 146, 143; /* Settings › Accent sets all four */
+  --accent-ink: #061918;
+  --accent-soft: rgba(var(--accent-rgb), 0.2);
+  --danger: #ff6b6b;
+  --warn: #f5c15c;
+  --ok: #7fd49b;
+  --radius: 10px;
+  --font-display: "Aktiv Grotesk", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.spacer { flex: 1; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  display: flex; align-items: center; gap: 28px;
+  height: 48px; padding: 0 16px;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  flex: none;
+  /* Also the window's title bar (main.js titleBarOverlay): drag to move, double-click to maximize.
+     Right padding keeps content clear of the min/max/close buttons. */
+  -webkit-app-region: drag;
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 138px)) + 16px); /* fallback ≈ Windows' 3 buttons, so the gear never sits under them */
+}
+.topbar button, .topbar a, .topbar input { -webkit-app-region: no-drag; }
+.brand { display: flex; align-items: center; gap: 9px; font-family: var(--font-display); font-weight: 800; font-size: 24px; letter-spacing: -.5px; line-height: 1; user-select: none; }
+.brand img { height: 30px; width: auto; display: block; }
+.brand .dot { color: #2a928f; } /* brand teal: fixed, the Settings accent never recolors it */
+.tabs { display: flex; gap: 4px; height: 100%; }
+.tab {
+  position: relative; border: 0; background: none; padding: 0 14px; height: 100%;
+  color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 8px;
+}
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { color: var(--text); }
+.tab[aria-selected="true"]::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px;
+  background: var(--accent); border-radius: 2px;
+}
+.tab-count:empty { display: none; }
+/* Safe mode (js/tags.js, subbar beside the subfolders switch): open eye = everything shows,
+   closed eye = Safe mode on (accent, like a picked seg). Global: hides in both views. */
+.eye-toggle {
+  width: 34px; height: 28px; display: grid; place-items: center; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--panel); color: var(--faint); transition: color .15s, background .15s;
+}
+.eye-toggle:hover { color: var(--text); }
+.eye-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.eye-toggle .eye-shut { display: none; }
+.eye-toggle[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); border-color: rgba(var(--accent-rgb), .45); }
+.eye-toggle[aria-pressed="true"] .eye { display: none; }
+.eye-toggle[aria-pressed="true"] .eye-shut { display: block; }
+.nsfw-blur img, img.nsfw-blur { filter: blur(22px) saturate(.6); }
+.tab-count { background: var(--panel-3); color: var(--muted); font-size: 11px; padding: 1px 7px; border-radius: 20px; }
+
+main { flex: 1; min-height: 0; display: flex; }
+.view { flex: 1; min-width: 0; display: flex; }
+
+/* ---------- Controls ---------- */
+.icon-btn {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 7px;
+  border: 0; background: none; color: var(--muted);
+}
+.icon-btn:hover:not(:disabled) { background: var(--panel-3); color: var(--text); }
+.icon-btn:disabled { opacity: .35; cursor: default; }
+.icon-btn.star[aria-pressed="true"] { color: var(--warn); }
+.icon-btn.star[aria-pressed="true"] svg { fill: var(--warn); }
+
+.btn {
+  border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text);
+  padding: 7px 13px; border-radius: 8px; font-weight: 600; white-space: nowrap;
+}
+.btn:hover { background: var(--panel-3); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.07); }
+.btn.small { padding: 5px 10px; font-size: 12px; }
+.btn.ghost { background: none; border-color: transparent; }
+.btn.ghost:hover { background: var(--panel-3); }
+.btn.danger { color: var(--danger); }
+
+.chip-btn {
+  border: 1px solid var(--line-2); background: none; color: var(--muted);
+  padding: 4px 10px; border-radius: 20px; font-size: 12px;
+}
+.chip-btn:hover { color: var(--text); border-color: var(--faint); }
+
+input[type="search"], input[type="text"], input[type="date"], input:not([type]), select, textarea {
+  background: var(--bg); border: 1px solid var(--line-2); border-radius: 7px; padding: 6px 9px; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+textarea { resize: vertical; user-select: text; }
+
+.search { position: relative; display: flex; align-items: center; }
+.search svg { position: absolute; left: 9px; width: 15px; height: 15px; color: var(--faint); pointer-events: none; }
+.search input { padding-left: 30px; width: 210px; }
+
+.select { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.select select { padding: 4px 8px; font-size: 12px; }
+.toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; cursor: pointer; }
+.toggle input { accent-color: var(--accent); }
+.slider { display: flex; align-items: center; gap: 6px; color: var(--faint); }
+.slider svg { width: 14px; height: 14px; }
+.slider input { width: 120px; accent-color: var(--accent); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 30;
+  background: var(--panel-3); border: 1px solid var(--line-2); color: var(--text);
+  padding: 9px 16px; border-radius: 9px; box-shadow: 0 10px 30px rgba(0,0,0,.45); font-size: 12.5px;
+}
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-thumb { background: #323c3d; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: #44504f; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+
+/* ---------- File-type badges (library + board) ---------- */
+.ext {
+  font-size: 9.5px; font-weight: 750; letter-spacing: .4px; padding: 1px 5px; border-radius: 4px;
+  background: var(--panel-3); color: var(--muted); text-transform: uppercase; flex: none;
+}
+.ext-psd, .ext-psb { background: #0f2a44; color: #57b6ff; }
+.ext-clip { background: #3a2a0c; color: #ffc24a; }
+.ext-kra, .ext-krz { background: #1c2747; color: #8fa8ff; }
+.ext-procreate { background: #2e2e2e; color: #f2f2f2; }
+.ext-moko { background: #10302f; color: #5fe0d2; }
+.ext-ora { background: #1d3328; color: #74d39a; }
+.ext-pur { background: #3a1f2b; color: #ff8fb4; }
+.ext-png, .ext-jpg, .ext-jpeg, .ext-webp, .ext-gif, .ext-tif, .ext-tiff, .ext-bmp { background: #2c2236; color: #c59bff; }
+
+
+/* Confirm pop-up (js/confirm.js) */
+dialog.confirm { width: min(420px, calc(100vw - 60px)); }
+dialog.confirm .dlg-head h2 { font-size: 16px; line-height: 1.35; }
+.cf-detail { margin: 4px 20px 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.btn.danger-fill { background: var(--danger); border-color: var(--danger); color: #2a0b0b; }
+.btn.danger-fill:hover { filter: brightness(1.07); }
+
+/* Auto-update (js/update.js): top-bar pill once a new version is downloaded; Settings status row */
+.update-pill {
+  -webkit-app-region: no-drag; height: 26px; padding: 0 12px; margin-right: 8px; border: 0; border-radius: 13px;
+  background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 600;
+}
+.update-pill:hover { filter: brightness(1.1); }
+.st-update { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 12.5px; color: var(--muted); }
+.st-update b { color: var(--text); }
+.st-update span { flex: 1; }

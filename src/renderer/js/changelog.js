@@ -1,0 +1,51 @@
+'use strict';
+/* Changelog: Settings › What's new. Newest first. When you bump "version" in package.json, add an
+ * entry here: the gear shows a dot until the page is opened for the new version (settings.seenVersion). */
+
+window.Changelog = [
+  {
+    version: '0.2.0', title: 'Settings', date: 'Dec 21, 2026',
+    groups: [
+      ['New', [
+        'Settings window: gear in the top bar or Ctrl+,',
+        'Start-up: open at the last folder, Pictures or a folder you pick; start in Library, Commissions or where you left off',
+        'Accent colour, UI scale (also Ctrl + Plus / Minus / 0) and Reduce motion',
+        'Show hidden (dot) files; Safe mode and References can start always on or off',
+        'Turn off automatic reference tagging by name',
+        'Commission defaults: currency, a due date for new commissions, progress collage on finishing, watermark logo',
+        'Thumbnail cache: see what it uses, pick its size limit, clean up or clear it; choose how many threads render thumbnails',
+        'Shortcuts page: every key, mouse gesture and toolbar button, searchable',
+        'This page',
+      ]],
+      ['Changed', [
+        'Confirmations for deleting and for opening many files can be turned off',
+        'Sharp thumbnails (screen pixel density) can be switched off for lighter, faster folders',
+      ]],
+    ],
+  },
+  {
+    version: '0.1.0', title: 'First version',
+    groups: [
+      ['Library', [
+        'Fast masonry or square grid of every art file: PSD/PSB, CLIP, Krita, OpenRaster, Procreate, Moko and common images',
+        'Thumbnails load where you look first and stay put while you scroll, even in 20 000-file views',
+        'Shelf of folder cards, favorites, saved searches, breadcrumbs with drives',
+        'This folder or all subfolders, sort by name, date, size or type',
+        'Stacks: versions of one piece fold behind the newest',
+        'Tags with colours, Any/All matching, file-type chips, search with #tags and .types',
+        'Safe mode and hidden references',
+        'Quick look, info panel, rename and batch rename, new folder from selection, Recycle Bin delete',
+        'Paste and drop images to save them, drag files out to other apps',
+        'Duplicate finder',
+        'Open in PureRef',
+      ]],
+      ['Commissions', [
+        'Board with your own columns, art-first cards in three densities',
+        'Link a file or folder: the card follows your newest save, even after renames and moves',
+        'Client, price and paid, due date countdown, days in progress',
+        'Save history snapshots, watermarked client previews (copied, ready to paste), progress collages',
+        'Open the artwork or its PureRef board straight from the card',
+      ]],
+    ],
+  },
+];

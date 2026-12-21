@@ -1,0 +1,28 @@
+/* Load debugger (js/debug.js) */
+.debug-load [data-load="running"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.debug-load [data-load="queued"] { outline: 2px solid var(--warn); outline-offset: -2px; }
+.debug-load [data-load="paused"] { outline: 2px dashed #6b6970; outline-offset: -2px; }
+.debug-load [data-load="done"] { animation: dbg-done .7s ease-out; }
+@keyframes dbg-done { from { outline: 3px solid var(--ok); outline-offset: -3px; } to { outline: 3px solid transparent; outline-offset: -3px; } }
+
+.dbg-panel {
+  position: fixed; right: 14px; bottom: 40px; z-index: 40; width: 330px; padding: 10px 12px;
+  background: rgba(26, 26, 29, .94); border: 1px solid var(--line-2); border-radius: 10px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .5); font: 11px/1.45 Consolas, "Cascadia Mono", monospace; color: var(--muted);
+  pointer-events: none; backdrop-filter: blur(6px);
+}
+.dbg-head { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--faint); }
+.dbg-head strong { color: var(--text); font-family: "Segoe UI", sans-serif; font-size: 12px; }
+.dbg-row { display: grid; grid-template-columns: 84px auto 1fr; align-items: center; gap: 8px; }
+.dbg-bar { display: flex; gap: 2px; }
+.dbg-bar i { width: 12px; height: 8px; border-radius: 2px; background: #2b3233; }
+.dbg-bar i.on { background: var(--accent); }
+.dbg-stats { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 6px 0; padding: 6px 0; border-block: 1px solid var(--line); }
+.dbg-stats .q { color: var(--warn); }
+.dbg-log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dbg-log b { display: inline-block; width: 16px; font-weight: 400; }
+.dbg-log .start { color: var(--accent); }
+.dbg-log .cancel { color: #6b6970; }
+.dbg-log .hit { color: #7aa7ff; }
+.dbg-log .gen { color: var(--ok); }
+.dbg-log .slow { color: var(--danger); }
