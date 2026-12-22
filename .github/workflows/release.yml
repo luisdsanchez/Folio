@@ -35,7 +35,19 @@ jobs:
         env:
           FONTS_KEY: ${{ secrets.FONTS_KEY }}
 
-      - name: Build installer and publish the release
-        run: npx electron-builder --win --publish always
+      # Build only, then publish once: electron-builder's own publishing uploads files in parallel,
+      # and each upload tried to create the release (duplicate releases / missing installer).
+      # --publish never still writes latest.yml (the update feed) because `publish` is configured.
+      - name: Build installer
+        run: npx electron-builder --win --publish never
+
+      - name: Publish the release
+        shell: bash
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          files="dist/Folio-Setup-$v.exe dist/Folio-Setup-$v.exe.blockmap dist/latest.yml"
+          ls $files
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then gh release upload "$GITHUB_REF_NAME" $files --clobber
+          else gh release create "$GITHUB_REF_NAME" $files --title "$v" --notes "Folio $v. See Settings › What's new in the app."; fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
