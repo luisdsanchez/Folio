@@ -1,7 +1,7 @@
 {
   "name": "easel",
   "productName": "Folio.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A stripped-down art file browser with a commission board, for Windows.",
   "author": "luisdsanchez",
   "repository": "github:luisdsanchez/Folio",

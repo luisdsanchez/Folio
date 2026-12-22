@@ -756,6 +756,7 @@ window.Library = (() => {
     const el = h('div', { class: `tile${e.visual ? '' : ' noimg'}${sel.has(e) ? ' selected' : ''}`, title: e.name, draggable: 'true', dataset: { path: e.path } });
     el._cancels = [];
     const art = h('div', { class: 'art' });
+    if (e.color) art.style.background = e.color; // Pinterest-style placeholder until the thumb fades in
     if (e.visual) {
       const img = h('img', { alt: '', draggable: 'false', decoding: 'async' });
       art.append(img);
@@ -763,7 +764,7 @@ window.Library = (() => {
       el._px = thumbPx(e, i);
       el._cancels.push(U.loader.img(img, thumbUrl(e.path, e.mtime, el._px), {
         onLoad: () => grid.setAspect(items.indexOf(e), img.naturalHeight / img.naturalWidth), // index may have moved
-        onFail: () => { img.remove(); el.classList.add('noimg'); art.append(icon('file')); },
+        onFail: () => { img.remove(); art.style.background = ''; el.classList.add('noimg'); art.append(icon('file')); },
       }));
     } else {
       art.append(icon('file'));

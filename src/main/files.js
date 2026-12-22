@@ -25,8 +25,9 @@ async function entryFor(dir, name, dimsOf) {
     return {
       name: path.basename(name), path: full, isDir, visual,
       size: isDir ? 0 : st.size, mtime: st.mtimeMs, ctime: st.birthtimeMs, ext: isDir ? '' : extOf(name),
-      aspect: dm ? dm[1] / dm[0] : undefined,
+      aspect: dm?.[0] ? dm[1] / dm[0] : undefined,
       dims: dm?.[2] ? [dm[0], dm[1]] : undefined,
+      color: dm?.[3] >= 0 ? `#${dm[3].toString(16).padStart(6, '0')}` : undefined, // placeholder until the thumb loads
     };
   } catch {
     return null; // locked / vanished

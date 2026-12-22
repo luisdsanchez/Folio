@@ -84,15 +84,32 @@ class ThumbService {
     });
   }
 
-  /** [w, h, exact] for a stat'd file, if known. */
+  /** [w, h, exact, color?] for a stat'd file, if known (w = 0: only the colour is known;
+   *  color = 0xRRGGBB placeholder, -1 = transparent, missing = not worked out yet). */
   dimsOf(file, st) { return this.dims.get(statKey(file, st)); }
 
   _rememberDims(key, w, h, exact) {
     if (!w || !h) return;
     const prev = this.dims.get(key);
-    if (prev && (prev[2] || !exact)) return;
-    this.dims.set(key, [w, h, exact ? 1 : 0]);
+    if (prev?.[0] && (prev[2] || !exact)) return;
+    this.dims.set(key, [w, h, exact ? 1 : 0, ...(prev?.[3] != null ? [prev[3]] : [])]);
     this._saveDimsSoon();
+  }
+
+  _rememberColor(key, color) {
+    if (color == null) return;
+    const prev = this.dims.get(key);
+    if (prev?.[3] === color) return;
+    this.dims.set(key, prev ? [prev[0], prev[1], prev[2], color] : [0, 0, 0, color]);
+    this._saveDimsSoon();
+  }
+
+  /** Thumb cached before colours existed: work its colour out once, in the background. */
+  _colorFromCache(sk, data) {
+    if (this.dims.get(sk)?.[3] != null || this._coloring?.has(sk)) return;
+    (this._coloring ??= new Set()).add(sk);
+    this.fast.run({ op: 'color', data }).then((c) => this._rememberColor(sk, c), () => {})
+      .finally(() => this._coloring.delete(sk));
   }
 
   _saveDimsSoon() {
@@ -125,6 +142,7 @@ class ThumbService {
           const data = await fs.readFile(path.join(this.cacheDir, `${key}.${ext}`));
           if (!data.length) continue; // empty = an interrupted write from an older version: regenerate
           this.index.touch(key, sk, ext, data.length);
+          this._colorFromCache(sk, data);
           this.onEvent?.({ file, cached: true });
           return { data, type };
         } catch { /* miss */ }
@@ -140,6 +158,7 @@ class ThumbService {
         if (out) {
           out.data = Buffer.from(out.data);
           this._rememberDims(sk, out.width, out.height, !PREVIEW_ONLY.has(extOf(file)));
+          this._rememberColor(sk, out.color);
         } else {
           out = await shellThumb(file, size);
         }
@@ -162,6 +181,7 @@ class ThumbService {
     const t0 = Date.now();
     const out = await this.fast.run({ op: 'scale', data: master.data, size });
     out.data = Buffer.from(out.data);
+    this._rememberColor(sk, out.color);
     if (process.env.EASEL_DEBUG) console.log(`[thumb] ${Date.now() - t0}ms ${path.basename(file)} @${size} (from master)`);
     this._write(key, sk, out);
     return out;
@@ -184,7 +204,7 @@ class ThumbService {
         const st = await fs.stat(p);
         const sk = statKey(p, st);
         const known = this.dims.get(sk);
-        if (known) return { path: p, width: known[0], height: known[1], exact: !!known[2] };
+        if (known?.[0]) return { path: p, width: known[0], height: known[1], exact: !!known[2] };
         const d = await this.fast.run({ op: 'probe', file: p });
         if (!d) return { path: p };
         this._rememberDims(sk, d.width, d.height, d.exact);

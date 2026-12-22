@@ -4,6 +4,14 @@
 
 window.Changelog = [
   {
+    version: '0.2.1', title: 'Colour placeholders', date: 'Dec 22, 2026',
+    groups: [
+      ['Changed', [
+        'Tiles show the picture\'s main colour while the thumbnail loads, then fade into the image (transparent art keeps the checkerboard)',
+      ]],
+    ],
+  },
+  {
     version: '0.2.0', title: 'Settings', date: 'Dec 21, 2026',
     groups: [
       ['New', [

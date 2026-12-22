@@ -103,7 +103,23 @@ async function encode(input, size) {
   for (let i = 3; i < data.length; i += 4) if (data[i] !== 255) { alpha = true; break; }
   const enc = sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } });
   const buf = alpha ? await enc.png({ compressionLevel: 6 }).toBuffer() : await enc.removeAlpha().jpeg({ quality: 92, chromaSubsampling: '4:4:4' }).toBuffer();
-  return { data: buf, type: alpha ? 'image/png' : 'image/jpeg', aspect: info.height / info.width };
+  return { data: buf, type: alpha ? 'image/png' : 'image/jpeg', aspect: info.height / info.width, color: alpha ? -1 : dominant(data) };
+}
+
+/** Placeholder colour (0xRRGGBB) of opaque RGBA pixels: the fullest 4-bit-per-channel bucket,
+ *  averaged. Samples ~4k pixels, so it costs well under a millisecond. -1 = transparent art
+ *  (keeps the checkerboard). */
+function dominant(data) {
+  const n = data.length >> 2, step = Math.max(1, Math.floor(n / 4096)) * 4;
+  const cnt = new Uint32Array(4096), sum = new Float64Array(4096 * 3);
+  for (let i = 0; i < data.length; i += step) {
+    const r = data[i], g = data[i + 1], b = data[i + 2], k = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+    cnt[k]++; sum[k * 3] += r; sum[k * 3 + 1] += g; sum[k * 3 + 2] += b;
+  }
+  let best = 0;
+  for (let k = 1; k < 4096; k++) if (cnt[k] > cnt[best]) best = k;
+  const c = cnt[best] || 1, ch = (j) => Math.round(sum[best * 3 + j] / c);
+  return (ch(0) << 16) | (ch(1) << 8) | ch(2);
 }
 
 parentPort.on('message', async ({ id, op, file, size, data, job }) => {
@@ -112,6 +128,7 @@ parentPort.on('message', async ({ id, op, file, size, data, job }) => {
       : op === 'export' ? await exportImage(job)
       : op === 'collage' ? await collage(job)
       : op === 'scale' ? await encode(sharp(data), size) // smaller size from a cached master: ~10 ms
+      : op === 'color' ? await encode(sharp(data), 64).then((o) => o.color) // colour of a cached thumb from before colours
       : await probe(file, path.extname(file).slice(1).toLowerCase());
     parentPort.postMessage({ id, result });
   } catch (err) {
