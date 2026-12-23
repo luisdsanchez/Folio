@@ -1,0 +1,229 @@
+/* ==========================================================================
+   "Clean" look (Settings › Appearance › Style). Everything here is scoped to
+   body.theme-clean, so Classic is simply the other CSS files untouched.
+   To drop it entirely: delete this file + its <link> and the `theme` pref
+   (js/settings.js).
+
+   Ideas: keeps the classic teal-tinted palette; one surface for all chrome
+   split by hairlines, one small radius, no pills (except the commission
+   price), no tinted accent washes on selected things (solid fill instead),
+   sentence-case labels instead of spaced-out caps, few shadows (only things
+   that float), tabular numbers. The accent stays for selection rings, focus,
+   switches.
+   ========================================================================== */
+
+body.theme-clean {
+  --radius: 6px;
+  --float: var(--panel); /* dialogs, pop-ups, menus */
+  --float-shadow: 0 16px 48px rgba(0, 0, 0, .55);
+  --checker: repeating-conic-gradient(#1e2223 0 25%, #18191a 0 50%);
+  background: var(--bg); color: var(--text);
+}
+
+/* ---------- Labels: sentence case, no letter-spaced caps ---------- */
+body.theme-clean :is(.side-group h3, .tp-head h3, .pk-side h3, .col-head h3, .st-sec h3, .fp-name) {
+  text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 600; color: var(--muted);
+}
+body.theme-clean .fp-name { color: var(--text); }
+body.theme-clean .sec-head { text-transform: none; letter-spacing: -.1px; font-size: 13.5px; font-weight: 600; color: var(--text); }
+body.theme-clean .ed-kind { text-transform: none; letter-spacing: 0; }
+body.theme-clean .dp-wd { text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 600; }
+body.theme-clean :is(.dlg-head h2, .board-bar h1, .card-title, .empty h2) { letter-spacing: -.2px; }
+body.theme-clean :is(.tab-count, .fname .n, .fp-count, .sec-head b, .col-head .count, .statusbar, .insp-row strong,
+  .tag-list .tag-row b, .type-chip b, .card-price, .card-due, .card-age, .fb-suggest li b, .st-usage b) { font-variant-numeric: tabular-nums; }
+
+/* ---------- Top bar / chrome ---------- */
+body.theme-clean .tab { font-weight: 500; }
+body.theme-clean .tab[aria-selected="true"] { font-weight: 600; }
+body.theme-clean .tab[aria-selected="true"]::after { left: 14px; right: 14px; height: 1.5px; border-radius: 0; background: var(--text); }
+body.theme-clean .tab-count { background: none; padding: 0; color: var(--faint); font-weight: 500; }
+body.theme-clean .update-pill { border-radius: 4px; }
+body.theme-clean .top-gear.has-news::after { box-shadow: 0 0 0 2px var(--panel); }
+
+/* ---------- Controls ---------- */
+body.theme-clean .icon-btn { border-radius: 5px; }
+body.theme-clean .icon-btn:hover:not(:disabled) { background: var(--panel-2); }
+body.theme-clean .btn { background: transparent; border-color: var(--line-2); border-radius: 5px; font-weight: 500; }
+body.theme-clean .btn:hover { background: var(--panel-2); border-color: #46514f; }
+body.theme-clean .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+body.theme-clean .btn.primary:hover { background: #fff; border-color: #fff; filter: none; }
+body.theme-clean .btn.ghost { border-color: transparent; }
+body.theme-clean .btn.danger-fill { background: var(--danger); border-color: var(--danger); color: #2a0b0b; }
+body.theme-clean .chip-btn { border-radius: 4px; }
+body.theme-clean :is(input[type="search"], input[type="text"], input[type="date"], input:not([type]), select, textarea) { border-radius: 5px; }
+body.theme-clean :is(input, select, textarea):focus { border-color: var(--faint); }
+
+/* Segmented controls: a solid neutral block slides under the pick (no accent ring). */
+body.theme-clean .seg { border: 0; border-radius: 6px; background: var(--panel-2); }
+body.theme-clean .seg::before { top: 2px; border-radius: 4px; background: #313a3b; box-shadow: none; }
+body.theme-clean .seg button { border-radius: 4px; }
+body.theme-clean .seg button[aria-checked="true"] { color: var(--text); }
+body.theme-clean .st-seg { border: 0; border-radius: 6px; background: var(--panel-2); }
+body.theme-clean .st-seg button { border-radius: 4px; }
+body.theme-clean .st-seg button[aria-checked="true"] { background: #313a3b; box-shadow: none; }
+
+/* Switches: squarer track, solid when on. */
+body.theme-clean .switch i { border-radius: 5px; }
+body.theme-clean .switch i::after { border-radius: 3px; }
+body.theme-clean .switch input:checked + i { background: var(--ok); border-color: var(--ok); }
+body.theme-clean .switch input:checked + i::after { background: #10261a; }
+body.theme-clean .st-ctl .switch input:checked + i { background: var(--accent); border-color: var(--accent); }
+body.theme-clean .st-ctl .switch input:checked + i::after { background: var(--accent-ink); }
+
+/* Subbar toggles: plain icon/text buttons, no outlined pills. */
+body.theme-clean .bar-group + .bar-group { border-left-color: var(--line); }
+body.theme-clean .refs-pill { border: 0; border-radius: 5px; background: none; color: var(--text); font-weight: 500; }
+body.theme-clean .refs-pill:hover { background: var(--panel-2); }
+body.theme-clean .refs-pill[aria-pressed="true"] { color: var(--faint); background: none; }
+body.theme-clean .refs-pill[aria-pressed="true"]:hover { color: var(--text); background: var(--panel-2); }
+body.theme-clean :is(.eye-toggle, .tp-dots) { border: 0; border-radius: 5px; background: none; }
+body.theme-clean :is(.eye-toggle, .tp-dots):hover { background: var(--panel-2); color: var(--text); }
+body.theme-clean :is(.eye-toggle, .tp-dots)[aria-pressed="true"] { background: var(--panel-3); color: var(--accent); }
+
+/* Search / filter box */
+body.theme-clean .filterbar { border-radius: 5px; border-color: transparent; background: var(--panel-2); }
+body.theme-clean .filterbar:focus-within { border-color: #4d5958; }
+body.theme-clean .filterbar.on { background: var(--panel-2); border-color: var(--line-2); }
+body.theme-clean .fb-chip { border-radius: 3px; }
+body.theme-clean .fb-chip button { border-radius: 3px; }
+body.theme-clean .fb-join:hover { color: var(--text); background: var(--panel-3); }
+body.theme-clean .fb-btn { border-radius: 4px; }
+body.theme-clean .fb-suggest { border-radius: 6px; background: var(--float); box-shadow: var(--float-shadow); }
+body.theme-clean .fb-suggest li { border-radius: 4px; }
+body.theme-clean .fb-suggest li.hi { background: var(--panel-3); }
+
+/* ---------- Sidebar / Shelf ---------- */
+body.theme-clean .shelf-nav .icon-btn { background: none; }
+body.theme-clean .shelf-nav .icon-btn:hover:not(:disabled) { background: var(--panel-2); }
+body.theme-clean .side-list button { border-radius: 4px; }
+body.theme-clean .side-list button:hover { background: var(--panel-2); }
+body.theme-clean .side-list button.active { background: var(--panel-3); }
+body.theme-clean .side-list button.active svg { color: var(--text); }
+body.theme-clean #favList .view-fav svg { color: var(--muted); }
+body.theme-clean .fp-head { background: var(--panel); }
+body.theme-clean .fp-fold { border-radius: 4px; }
+body.theme-clean .fp-dir { border-radius: 4px; }
+body.theme-clean .sort-link { background: var(--panel-2); }
+body.theme-clean .tree .chev { border-radius: 3px; }
+
+/* ---------- Tiles ---------- */
+body.theme-clean .tile, body.theme-clean .tile .art { border-radius: 4px; }
+body.theme-clean .tile .art { background: var(--checker) 0 0 / 16px 16px; }
+body.theme-clean .tile.noimg .art { background: var(--panel-2); }
+body.theme-clean .cap::before { border-radius: 0 0 4px 4px; }
+body.theme-clean .tile:not(.folder).selected .art { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent); }
+
+/* Type badges: the colour lives in the letters, the plate is neutral. */
+body.theme-clean .ext { border-radius: 3px; background: var(--panel-3); font-weight: 700; letter-spacing: .3px; }
+body.theme-clean :is(.cap .ext, .card-type) { background: rgba(10, 12, 12, .72); box-shadow: none; }
+body.theme-clean .grid.names .cap .ext, body.theme-clean .card.compact .card-type { background: var(--panel-3); }
+
+body.theme-clean .stack-badge { border-radius: 4px; background: rgba(10, 12, 12, .75); box-shadow: none; }
+body.theme-clean :is(.stack-badge:hover, .tile.stack.open .stack-badge) { background: var(--text); color: var(--bg); }
+body.theme-clean .tile.stack:not(.open)::before, body.theme-clean .tile.stack:not(.open)::after { border-radius: 4px; }
+body.theme-clean .tdots { border-radius: 4px; background: rgba(10, 12, 12, .7); }
+
+/* Folders: neutral card, grey glyph (no yellow). */
+body.theme-clean .tile.folder { --fbg: #252b2c; --fline: #353e3f; }
+body.theme-clean .tile.folder:hover, body.theme-clean .tile.folder.linked { --fbg: #2c3435; --fline: #46514f; }
+body.theme-clean .tile.folder.selected, body.theme-clean .tile.folder.drop-in { --fbg: #2c3435; --fline: var(--accent); }
+body.theme-clean .tile.folder::before { border-radius: 5px 5px 0 0; }
+body.theme-clean .fbody { border-radius: 0 6px 6px 6px; }
+body.theme-clean .fbody .mosaic { border-radius: 3px; background: #1c2021; }
+body.theme-clean .tile.folder[data-color] .fname { border-radius: 0 0 5px 5px; }
+body.theme-clean :is(.fname svg, .pk-dir svg) { color: var(--faint); fill: rgba(255, 255, 255, .04); }
+body.theme-clean .tile.folder[data-color] .fname svg { color: rgba(0, 0, 0, .62); fill: rgba(0, 0, 0, .12); }
+body.theme-clean :is(.mosaic .folder-ico, .insp-preview .folder-ico, .insp-empty svg) { color: var(--faint); }
+body.theme-clean .mosaic .folder-ico path:first-child { fill: rgba(255, 255, 255, .04); }
+
+body.theme-clean .marquee { border-radius: 2px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+body.theme-clean .quicklook { background: rgba(10, 10, 10, .94); }
+body.theme-clean .quicklook img { box-shadow: none; }
+
+/* ---------- Inspector + Tags ---------- */
+body.theme-clean .insp-preview { border-radius: 6px; background: var(--checker) 0 0 / 14px 14px; }
+body.theme-clean :is(.insp-preview.folder, .insp-preview.mosaic) { background: #1c2021; }
+body.theme-clean .insp-path { border-radius: 4px; }
+body.theme-clean .insp-tags .chip { border-radius: 3px; background: color-mix(in srgb, var(--c) 14%, var(--panel-2)); }
+body.theme-clean .insp-tags .chip button { border-radius: 3px; }
+body.theme-clean .type-chip { border-radius: 3px; }
+body.theme-clean .type-chip.active { background: var(--panel-3); border-color: #4d5958; }
+body.theme-clean .tag-new { border-radius: 4px; }
+body.theme-clean :is(.tag-row.drop, .tag-new.drop) { background: var(--panel-3); }
+body.theme-clean .tagpick { border-radius: 8px; background: var(--float); box-shadow: var(--float-shadow); }
+body.theme-clean .tp-list li { border-radius: 4px; }
+body.theme-clean .tp-list li.hi { background: var(--panel-3); }
+body.theme-clean .tp-mark { border-radius: 3px; }
+
+/* ---------- Board ---------- */
+body.theme-clean .column { border-radius: 6px; }
+body.theme-clean .column.drop-target { background: rgba(255, 255, 255, .02); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .5); }
+body.theme-clean .col-empty { border: 0; border-radius: 6px; background: rgba(255, 255, 255, .015); }
+body.theme-clean .card { background: var(--panel-2); border-color: var(--line); border-radius: 6px; box-shadow: none; }
+body.theme-clean .card:hover { border-color: #46514f; box-shadow: none; }
+body.theme-clean .card:focus-visible { transform: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+body.theme-clean .card-art { border-bottom-color: var(--line); background: var(--checker) 0 0 / 16px 16px; }
+body.theme-clean .card-art.none { background: var(--panel); }
+body.theme-clean .card-title { font-weight: 600; font-size: 15px; }
+/* Due: plain text, colour carries the state (the price keeps its classic pill). */
+body.theme-clean .card-due { padding: 0; border-radius: 0; background: none; }
+body.theme-clean .card-due.soon { background: none; }
+body.theme-clean .card-due.overdue { background: none; color: var(--danger); font-weight: 600; }
+body.theme-clean .card-due.overdue b { color: var(--danger); }
+body.theme-clean .act { border-radius: 5px; background: rgba(16, 19, 19, .86); box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
+body.theme-clean .act:hover { background: var(--text); color: var(--bg); }
+body.theme-clean .add-card { border-radius: 5px; }
+body.theme-clean .add-card:hover { border-color: transparent; background: var(--panel-2); }
+body.theme-clean .drop-marker { height: 2px; border-radius: 0; }
+
+/* ---------- Dialogs + pop-ups ---------- */
+body.theme-clean dialog { border-radius: 8px; border-color: var(--line-2); background: var(--float); box-shadow: var(--float-shadow); }
+body.theme-clean dialog::backdrop { background: rgba(0, 0, 0, .55); }
+body.theme-clean .dlg-head h2 { font-weight: 700; }
+body.theme-clean :is(.dlg-preview, .ed .dlg-preview) { border-radius: 6px; background: var(--checker) 0 0 / 14px 14px; }
+body.theme-clean .link-path { border-radius: 5px; }
+body.theme-clean .ed-file { border-radius: 6px; }
+body.theme-clean .hist-shot { border-radius: 3px; background: var(--checker) 0 0 / 10px 10px; }
+body.theme-clean .ed-status button { border-radius: 5px; background: none; }
+body.theme-clean .ed-status button:hover { background: var(--panel-2); }
+body.theme-clean .ed-status button[aria-checked="true"] { background: var(--panel-3); border-color: #4d5958; color: var(--text); font-weight: 600; }
+body.theme-clean .toast { border-radius: 6px; background: var(--panel-3); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+
+body.theme-clean .dp-trigger { border-radius: 5px; }
+body.theme-clean .dp-trigger:focus-visible { border-color: var(--faint); }
+body.theme-clean .dp-clear, body.theme-clean .dp-nav { border-radius: 5px; }
+body.theme-clean .dp-pop { border-radius: 8px; background: var(--float); box-shadow: var(--float-shadow); }
+body.theme-clean .dp-chip { border-radius: 4px; background: none; }
+body.theme-clean .dp-chip.on { background: var(--panel-3); border-color: #4d5958; }
+body.theme-clean .dp-day { border-radius: 4px; }
+body.theme-clean .dp-day.today { box-shadow: none; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Picker */
+body.theme-clean .pk-side { background: var(--panel); }
+body.theme-clean .pk-side button { border-radius: 4px; }
+body.theme-clean .pk-side button.active { background: var(--panel-3); }
+body.theme-clean .pk-only { border-radius: 3px; background: var(--panel-3); color: var(--text); }
+body.theme-clean .pk-art { border-radius: 4px; background: var(--checker) 0 0 / 14px 14px; }
+body.theme-clean .pk-art.icon { background: var(--panel-2); }
+body.theme-clean .pk-dir { border-radius: 5px; background: none; }
+body.theme-clean .pk-dir:hover { background: var(--panel-2); }
+body.theme-clean .pk-dir.sel { background: var(--panel-3); }
+
+/* Dupes / rename */
+body.theme-clean .dp-mark { border-radius: 3px; background: rgba(10, 12, 12, .78); }
+body.theme-clean .br-list { border-radius: 6px; }
+body.theme-clean .br-list li { border-radius: 3px; }
+
+/* ---------- Settings ---------- */
+body.theme-clean .st-nav button { border-radius: 5px; font-weight: 500; }
+body.theme-clean .st-nav button:hover { background: var(--panel-2); }
+body.theme-clean .st-nav button[aria-selected="true"] { background: var(--panel-3); font-weight: 600; }
+body.theme-clean .st-nav button[aria-selected="true"] svg { color: var(--text); }
+body.theme-clean .st-rel h3 { font-size: 16px; color: var(--text); }
+body.theme-clean .st-versions, body.theme-clean .st-update { border-radius: 6px; }
+body.theme-clean .st-ver { border-radius: 3px; background: var(--panel-3); color: var(--text); }
+body.theme-clean .st-meter, body.theme-clean .st-meter i { height: 4px; border-radius: 0; }
+body.theme-clean .kc kbd { border-radius: 4px; }
+body.theme-clean .sc-ico { border-radius: 5px; background: none; }
+body.theme-clean .st-swatches button { border-radius: 5px; }
+

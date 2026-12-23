@@ -4,6 +4,14 @@
 
 window.Changelog = [
   {
+    version: '0.2.2', title: 'Smarter duplicate finder', date: 'Dec 23, 2026',
+    groups: [
+      ['Changed', [
+        'Duplicate finder ignores animation frames and other numbered sequences (walk_0001, walk_0002…): identical frames in the same folder are no longer flagged as duplicates. A frame copied somewhere else still is',
+      ]],
+    ],
+  },
+  {
     version: '0.2.1', title: 'Colour placeholders', date: 'Dec 22, 2026',
     groups: [
       ['Changed', [

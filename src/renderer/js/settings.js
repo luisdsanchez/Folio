@@ -16,6 +16,7 @@ window.Settings = (() => {
     confirmDelete: true,
     confirmOpenMany: true,
     // Appearance
+    theme: 'clean', // clean | classic (css/theme-clean.css)
     accent: 'teal',
     uiScale: 1,
     reduceMotion: false,
@@ -62,7 +63,8 @@ window.Settings = (() => {
       const s = document.documentElement.style;
       s.setProperty('--accent', c); s.setProperty('--accent-ink', ink);
       s.setProperty('--accent-rgb', rgb); s.setProperty('--accent-soft', `rgba(${rgb}, .2)`);
-    } else if (k === 'reduceMotion') document.body.classList.toggle('reduce-motion', !!v);
+    } else if (k === 'theme') document.body.classList.toggle('theme-clean', v === 'clean');
+    else if (k === 'reduceMotion') document.body.classList.toggle('reduce-motion', !!v);
     else if (k === 'uiScale') window.easel.setPrefs({ uiScale: v });
     else if (k === 'cacheMax') window.easel.setPrefs({ cacheMax: v });
     else if (k === 'showHidden') window.easel.setPrefs({ showHidden: v }).then(() => window.Library?.reload?.());
@@ -77,7 +79,7 @@ window.Settings = (() => {
     const s = app.state.settings;
     if (get('safeStart') !== 'remember') s.safe = get('safeStart') === 'on';
     if (get('refsStart') !== 'remember') s.hideRefs = get('refsStart') === 'hide';
-    apply('accent'); apply('reduceMotion'); priceHint();
+    apply('theme'); apply('accent'); apply('reduceMotion'); priceHint();
     window.easel.setPrefs({ uiScale: get('uiScale'), cacheMax: get('cacheMax'), showHidden: get('showHidden') });
     $('#btnSettings').onclick = () => open();
     window.easel.appInfo().then((i) => { info = i; paintGearDot(); });
@@ -195,6 +197,8 @@ window.Settings = (() => {
     }
     paint();
     return [
+      section('Look',
+        row('Style', 'Clean: flat and minimal, small corners. Classic: the original rounded look', seg('theme', [['clean', 'Clean'], ['classic', 'Classic']]))),
       section('Colour', row('Accent', 'Selections, toggles, highlights', sw8)),
       section('Size & motion',
         row('UI scale', 'Also Ctrl + Plus / Minus, Ctrl+0 resets', seg('uiScale', SCALES.map((v) => [v, `${Math.round(v * 100)}%`]))),
