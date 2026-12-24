@@ -8,6 +8,10 @@ const sharp = require('sharp');
 const psd = require('./psd');
 const clip = require('./clip');
 const zip = require('./zip');
+const moko = require('./moko');
+const pur = require('./pur');
+const blend = require('./blend');
+const aseprite = require('./aseprite');
 const { probe } = require('./probe');
 
 sharp.concurrency(1); // parallelism comes from the pool; keep each worker light
@@ -20,7 +24,11 @@ const READERS = {
   kra: zipPair('mergedimage.png', 'preview.png'), krz: zipPair('mergedimage.png', 'preview.png'),
   ora: zipPair('mergedimage.png', 'Thumbnails/thumbnail.png'),
   procreate: (f) => zip.extract(f, ['QuickLook/Thumbnail.png']),
-  moko: (f) => zip.extract(f, ['preview.png']), // 320px preview at zip root
+  moko: (f, size) => moko.extract(f, size), // layer mips composited (falls back to the 320px preview)
+  pur: (f, size) => pur.extract(f, size), // mosaic of the board's first 8 images
+  // Not art files ("other files" tiles), but they carry a picture:
+  blend: (f) => blend.extract(f), // Blender's saved 128 px preview
+  aseprite: (f, size) => aseprite.extract(f, size), ase: (f, size) => aseprite.extract(f, size), // first frame, crisp
 };
 
 // Plain images sharp decodes itself (shrink-on-load for JPEG); others → Windows shell in main.

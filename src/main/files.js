@@ -4,12 +4,17 @@
 const fs = require('fs/promises');
 const path = require('path');
 const { mapLimit } = require('./thumbs/io');
-const { isVisual, extOf, ART_EXTS } = require('./thumbs');
+const { isVisual, isBoard, extOf, ART_EXTS } = require('./thumbs');
 
 const JUNK = new Set(['desktop.ini', 'thumbs.db', '$recycle.bin', 'system volume information']);
 // Dot-files (".git", ".DS_Store") are hidden unless Settings › Library › Show hidden files is on.
 let showDot = false;
 const setShowHidden = (on) => { showDot = !!on; };
+// Main types (shown without "Other files"): images + art files + PureRef boards (they sit beside
+// the art), minus the image types the user files under "other" (tiff).
+const LISTED = new Set(['pur']);
+const UNLISTED = new Set(['tif', 'tiff']);
+const isListed = (name) => { const x = extOf(name); return !UNLISTED.has(x) && (isVisual(name) || LISTED.has(x)); };
 const hidden = (name) => (!showDot && name.startsWith('.')) || JUNK.has(name.toLowerCase());
 
 /** One listing entry, or null if hidden / locked / gone. `dimsOf(file, stat)` → cached
@@ -23,7 +28,7 @@ async function entryFor(dir, name, dimsOf) {
     const visual = !isDir && isVisual(name);
     const dm = visual ? dimsOf?.(full, st) : null;
     return {
-      name: path.basename(name), path: full, isDir, visual,
+      name: path.basename(name), path: full, isDir, visual, listed: !isDir && isListed(name),
       size: isDir ? 0 : st.size, mtime: st.mtimeMs, ctime: st.birthtimeMs, ext: isDir ? '' : extOf(name),
       aspect: dm?.[0] ? dm[1] / dm[0] : undefined,
       dims: dm?.[2] ? [dm[0], dm[1]] : undefined,
@@ -64,7 +69,7 @@ async function listDeep(dir, dimsOf, withTop = false, cap = 50000) { // withTop:
   return { path: dir, entries: files, truncated };
 }
 
-/** File types in `dir` and every folder below it → { ext: [count, visual] }. Names only (one
+/** File types in `dir` and every folder below it → { ext: [count, listed] }. Names only (one
  *  readdir per folder, no stats), so it's cheap enough to run on every folder open. jpeg→jpg,
  *  tif→tiff. Capped at `cap` files. */
 const TYPE_ALIAS = { jpeg: 'jpg', tif: 'tiff' };
@@ -81,7 +86,7 @@ async function typesBelow(dir, cap = 200000) {
       let x = extOf(de.name);
       if (!x) continue;
       x = TYPE_ALIAS[x] || x;
-      (out[x] ??= [0, isVisual(de.name)])[0]++;
+      (out[x] ??= [0, isListed(de.name)])[0]++;
       if (++n >= cap) return;
     }
     for (const s of subs) if (n < cap) await walk(s);
@@ -112,7 +117,8 @@ async function listDrives() {
   return found.filter(Boolean);
 }
 
-/** Visual files directly in `d` with mtimes (no recursion). `cap` limits stat calls (slow disks). */
+/** Visual files directly in `d` with mtimes (no recursion). `cap` limits stat calls (slow disks).
+ *  Boards (.pur) are left out: folder mosaics and commission art are pictures, not boards. */
 async function visualsIn(d, cap = Infinity) {
   let dirents;
   try { dirents = await fs.readdir(d, { withFileTypes: true }); } catch { return { files: [], dirs: [], total: 0 }; }
@@ -124,7 +130,7 @@ async function visualsIn(d, cap = Infinity) {
     total++;
     const full = path.join(d, de.name);
     if (de.isDirectory()) dirs.push(full);
-    else if (isVisual(de.name) && candidates.length < cap) candidates.push(full);
+    else if (isVisual(de.name) && !isBoard(de.name) && candidates.length < cap) candidates.push(full);
   }
   const files = (await mapLimit(candidates, 8, async (full) => {
     try { const st = await fs.stat(full); return { path: full, mtime: st.mtimeMs, size: st.size }; } catch { return null; }

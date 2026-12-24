@@ -106,6 +106,7 @@
 .tile .art > img.swap, .tile .art > img.instant, .mosaic img.instant { transition: none; } /* already seen / sharper replacement: no fade */
 .tile.noimg .art { background: var(--panel-2); }
 .tile .file-ico { width: 34%; height: 34%; color: var(--faint); stroke-width: 1.2; }
+.tile .art > img.type-ico { width: 48px; height: 48px; object-fit: contain; opacity: 1; image-rendering: auto; } /* Explorer icon for other files */
 .tile:not(.folder).selected .art { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
 /* Selected pops: files lift (art scales + drop shadow; .tile's transform is the masonry position,
    so only .art moves). */
@@ -263,20 +264,20 @@
 .grid-wrap { user-select: none; }
 /* Live Ctrl+wheel zoom: the whole grid scales around the cursor (Masonry.zoomPreview). */
 .grid.zooming { transition: transform .14s cubic-bezier(.2, .75, .25, 1); will-change: transform; }
-/* References switch (js/tags.js): a text pill, unlike the Safe-mode eye. Hidden (pressed) =
-   picture slashed + "Refs" struck through, muted; shown = plain and readable. */
-.refs-pill {
-  height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 11px 0 9px; border-radius: 20px;
-  border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 600;
-  margin-right: 6px; transition: color .15s, background .15s;
+/* Safe mode + Hide refs (js/tags.js): first in the Library toolbar, before the tag chips they
+   rule (those chips show hidden while their switch is on). Lit (accent) = hiding. */
+.hidebar { flex: none; display: flex; align-items: center; gap: 4px; padding-right: 10px; margin-right: 2px; border-right: 1px solid var(--line); }
+.hide-btn {
+  height: 24px; display: inline-flex; align-items: center; gap: 5px; padding: 0 9px 0 7px; border-radius: 12px;
+  border: 1px solid var(--line-2); background: none; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap;
+  transition: color .15s, background .15s, border-color .15s;
 }
-.refs-pill svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.refs-pill .slash { display: none; }
-.refs-pill:hover { border-color: var(--faint); }
-.refs-pill[aria-pressed="true"] { background: transparent; color: var(--faint); border-style: dashed; }
-.refs-pill[aria-pressed="true"] span { text-decoration: line-through; text-decoration-thickness: 1.5px; }
-.refs-pill[aria-pressed="true"] .slash { display: block; }
-.refs-pill[aria-pressed="true"]:hover { color: var(--text); }
+.hide-btn:hover { color: var(--text); border-color: var(--faint); }
+.hide-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hide-btn .eye-shut, .hide-btn .slash { display: none; }
+.hide-btn[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); border-color: rgba(var(--accent-rgb), .45); }
+.hide-btn[aria-pressed="true"] .eye { display: none; }
+.hide-btn[aria-pressed="true"] :is(.eye-shut, .slash) { display: block; }
 .eye-toggle svg { stroke-linejoin: round; }
 
 /* ---------- Duplicate finder (js/dupes.js) ---------- */
@@ -354,14 +355,13 @@ dialog.rename.batch { width: min(620px, calc(100vw - 60px)); }
 .subbar { flex-wrap: nowrap; gap: 10px; }
 .bar-group { display: flex; align-items: center; gap: 4px; flex: none; }
 .bar-group + .bar-group { padding-left: 10px; border-left: 1px solid var(--line); }
-.bar-group .refs-pill { margin-right: 0; }
 .bar-group .slider { margin-left: 6px; }
 .subbar .slider input { width: 90px; }
 .subbar .select > span { display: none; } /* "Sort" says itself: the select reads "Name / Date modified…" */
 
 /* ---------- One search box (js/filterbar.js): chips + text + suggestions ---------- */
 .filterbar {
-  position: relative; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 220px; max-width: 460px;
+  position: relative; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; flex: 0 1 440px; min-width: 260px; max-width: 560px;
   min-height: 32px; padding: 3px 4px 3px 30px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--bg); cursor: text;
 }
 .filterbar:focus-within { border-color: var(--accent); }
@@ -403,3 +403,54 @@ dialog.rename.batch { width: min(620px, calc(100vw - 60px)); }
 /* Saved views in Favorites */
 #favList .view-fav svg { color: var(--accent); }
 #favList .view-fav .tag-input { flex: 1; min-width: 0; padding: 2px 6px; }
+
+/* ---------- Quick filter chips in the toolbar (js/quickbar.js): types · tags ---------- */
+.toolbar .crumbs { flex: 0 1 auto; min-width: 80px; } /* crumbs first; the chips take what's left */
+.quickbar {
+  flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: center; gap: 4px; padding: 0 4px;
+  overflow-x: auto; scrollbar-width: none; cursor: grab;
+  --fl: 0px; --fr: 0px; /* edge fades: set by quickbar.js only on the side that has more */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+}
+.quickbar.more-l { --fl: 36px; }
+.quickbar.more-r { --fr: 36px; }
+.quickbar.dragging, .quickbar.dragging * { cursor: grabbing; }
+.typebar { /* file-type chips: bottom of the Library, above the status bar */
+  flex: none; height: 36px; padding: 0 10px; border-top: 1px solid var(--line); background: var(--panel);
+}
+.typebar:empty { display: none; }
+.quickbar::-webkit-scrollbar { display: none; }
+.qb-chip {
+  flex: none; height: 26px; display: inline-flex; align-items: center; gap: 6px; padding: 0 8px 0 6px;
+  border: 1px solid transparent; border-radius: 13px; background: var(--panel-2); color: var(--muted); font-size: 12px; white-space: nowrap;
+  transition: background .12s, color .12s, border-color .12s;
+}
+.qb-chip:hover { background: var(--panel-3); color: var(--text); }
+.qb-chip.on, .qb-chip.on:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; } /* picked: solid, easy to spot */
+.qb-chip.on b { color: var(--accent-ink); opacity: .7; }
+.qb-chip.on .dot { box-shadow: 0 0 0 1.5px var(--accent-ink); }
+.qb-chip.on .ext { background: rgba(0, 0, 0, .55); }
+.qb-seg { flex: none; display: flex; height: 22px; padding: 1px; gap: 1px; border: 1px solid var(--line-2); border-radius: 11px; }
+.qb-seg-b { padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 11px; font-weight: 600; }
+.qb-seg-b:hover { color: var(--text); }
+.qb-seg-b.on { background: var(--line-2); color: var(--text); }
+.qb-seg.idle { opacity: .55; }
+.qb-seg.idle:hover { opacity: 1; }
+.qb-chip b { font-weight: 500; font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.qb-chip b:empty { display: none; }
+.qb-chip .ext { font-size: 9.5px; }
+.qb-tag { padding-left: 9px; }
+.qb-sep { flex: none; width: 1px; height: 16px; margin: 0 4px; background: var(--line-2); }
+.qb-other { padding-left: 9px; border-style: dashed; border-color: var(--line-2); background: none; }
+.qb-other.on { border-style: solid; }
+.qb-chip.drop { background: var(--accent-soft); border-color: var(--accent); color: var(--text); } /* files dragged over a tag */
+.quickbar .tag-input { flex: none; width: 140px; height: 26px; margin: 0; } /* inline rename (tag menu) */
+/* "Hide these": eye-off instead of the dot/badge, label struck through, danger outline. */
+.qb-chip.hide, .qb-chip.hide:hover { background: transparent; border-color: rgba(255, 107, 107, .55); color: var(--faint); }
+.qb-chip.hide:hover { color: var(--text); }
+.qb-chip.hide .qb-label { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.qb-chip.hide .ext { opacity: .5; }
+.qb-eye { display: grid; color: var(--danger); }
+.qb-eye svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; }
+.qb-new { width: 26px; padding: 0; justify-content: center; font-size: 15px; line-height: 1; border-style: dashed; border-color: var(--line-2); background: none; }
+.qb-new:hover { border-color: var(--faint); }

@@ -206,6 +206,14 @@ window.Settings = (() => {
     ];
   }
 
+  /** Tag dots live in settings.tagDots (Tags owns them), not in prefs. */
+  function dotsSwitch() {
+    const input = h('input', { type: 'checkbox' });
+    input.checked = window.Tags?.dotsOn() ?? true;
+    input.onchange = () => window.Tags?.setDots(input.checked);
+    return h('label', { class: 'switch' }, input, h('i'));
+  }
+
   function library() {
     return [
       section('Files',
@@ -215,6 +223,7 @@ window.Settings = (() => {
         row('Safe mode when Folio. opens', 'Hides files with a "Hide in Safe mode" tag', seg('safeStart', [['remember', 'As I left it'], ['on', 'Always on'], ['off', 'Always off']])),
         row('References when Folio. opens', 'The Refs pill in the Library toolbar', seg('refsStart', [['remember', 'As I left it'], ['hide', 'Hidden'], ['show', 'Shown']])),
         row('Tag references by name', 'Files and folders named "ref", "refs", "reference"… get the reference tag when they arrive or are renamed', sw('autoRef'))),
+      section('Tags', row('Tag dots on tiles', 'Little colour dots for a file\'s own tags', dotsSwitch())),
     ];
   }
 

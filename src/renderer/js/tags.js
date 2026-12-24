@@ -1,10 +1,12 @@
 'use strict';
-/* Tags: data (state.tags, keyed by lowercased path) + the filter panel under the Inspector.
+/* Tags: data (state.tags, keyed by lowercased path) + filter state; the chips live on the Library
+ * toolbar (js/quickbar.js). Left click = only these (picked), right click = hide these (excluded,
+ * works like Safe mode: isHidden) → off; both session only.
  * Safe mode (eye in the top bar, settings.safe): files with a tag marked `hide` (or under a
  * folder with one) vanish everywhere. Reference tags (`ref`) work the same way with their own
  * switch (#btnRefs, settings.hideRefs, default on) and never blur Board cards (isUnsafe = Safe
  * mode only). isHidden()/visible() are the checks for both, ver() bumps on change.
- * Tag files by dropping them on a tag; click tags to filter (Any/All); the folder toggle shows
+ * Tag files by dropping them on a tag chip; Any/All for several picks; the folder toggle shows
  * this folder only or all its subfolders too. Library owns the grid: it hears changed(kind),
  * kind = 'filter' (picked tags / match / deep changed) or 'data' (assignments changed). */
 
@@ -13,7 +15,8 @@ window.Tags = (() => {
   const COLORS = ['#5b9cf0', '#5fb870', '#e6c84f', '#ef9a4a', '#e5534b', '#c77dde', '#4fc1c9', '#a8a29a'];
   const COLOR_NAMES = ['Blue', 'Green', 'Yellow', 'Orange', 'Red', 'Purple', 'Teal', 'Gray'];
   let app, data, changed = () => {};
-  const picked = new Set(); // active filter (session only)
+  const picked = new Set(); // "only these" (session only)
+  const excluded = new Set(); // "hide these" (session only)
   let hideSet = { v: -1, s: null };
   let hideVer = 0; // bumps when what's hidden changes (safe toggled, hide tags (re)assigned)
   let dragging = null; // paths of an in-app drag (fallback when the drop carries no files)
@@ -35,13 +38,9 @@ window.Tags = (() => {
       app.state.settings.refTagsMigrated = true;
       app.persist();
     }
-    for (const id of ['tagList', 'tagNew', 'tagMatch', 'deepMode', 'btnSafe', 'btnRefs', 'btnDots']) els[id] = $(`#${id}`);
+    for (const id of ['deepMode', 'btnSafe', 'btnRefs']) els[id] = $(`#${id}`);
     els.btnSafe.onclick = () => setSafe(!safe());
     els.btnRefs.onclick = () => setHideRefs(!hideRefs());
-    els.tagNew.onclick = () => newTag();
-    els.btnDots.onclick = () => { app.state.settings.tagDots = !dotsOn(); app.persist(); renderSegs(); changed('dots'); };
-    wireDrop(els.tagNew, (paths) => newTag(paths));
-    els.tagMatch.onclick = (e) => setMatch(e.target.closest('button')?.dataset.m);
     els.deepMode.onclick = (e) => {
       const d = e.target.closest('button')?.dataset.deep;
       if (d == null || (d === '1') === !!app.state.settings.deep) return;
@@ -113,25 +112,23 @@ window.Tags = (() => {
 
   // ---------------------------------------------------------------- safe mode
   const safe = () => !!app.state.settings.safe;
-  function setSafe(on) {
-    app.state.settings.safe = on;
-    app.persist();
-    hideVer++;
-    renderSafe();
-    render();
-    changed('safe');
-  }
+  function setSafe(on) { setSwitch('safe', on, 'hide'); }
   const hideRefs = () => app.state.settings.hideRefs !== false;
-  function setHideRefs(on) {
-    app.state.settings.hideRefs = on;
+  function setHideRefs(on) { setSwitch('hideRefs', on, 'ref'); }
+  /** Turning a switch on also drops "only these" picks of the tags it now hides (their chips go to hidden). */
+  function setSwitch(key, on, flag) {
+    app.state.settings[key] = on;
+    let unpicked = false;
+    if (on) for (const t of data.list) if (t[flag] && picked.delete(t.name)) unpicked = true;
     app.persist();
     hideVer++;
     renderSafe();
     render();
     changed('safe');
+    if (unpicked) changed('filter');
   }
-  /** Anything hidden right now (Safe mode and/or references)? */
-  const hiding = () => safe() || hideRefs();
+  /** Anything hidden right now (Safe mode, references and/or tags set to hide)? */
+  const hiding = () => safe() || hideRefs() || excluded.size > 0;
   /** The path or one of its folders carries a tag in `names`. */
   function under(p, names) {
     if (!names.size) return false;
@@ -148,8 +145,8 @@ window.Tags = (() => {
   }
   /** Hidden by Safe mode only (Board blurs these). */
   const isUnsafe = (p) => !!p && safe() && under(p, sets().safe);
-  /** Hidden from the Library: Safe mode, or a reference while references are hidden. */
-  const isHidden = (p) => !!p && (isUnsafe(p) || (hideRefs() && under(p, sets().ref)));
+  /** Hidden from the Library: Safe mode, a reference while references are hidden, or a tag set to hide. */
+  const isHidden = (p) => !!p && (isUnsafe(p) || (hideRefs() && under(p, sets().ref)) || under(p, excluded));
   const visible = (files) => (hiding() ? files.filter((f) => !isHidden(f.path)) : files);
   function renderSafe() {
     const on = safe();
@@ -246,42 +243,75 @@ window.Tags = (() => {
     render();
     changed('filter');
   }
-  function clear() { if (!picked.size) return; picked.clear(); render(); changed('filter'); }
+  function clear() { if (!picked.size && !excluded.size) return; picked.clear(); excluded.clear(); hideVer++; render(); changed('filter'); }
   const pickedNames = () => [...picked];
+  const excludedNames = () => [...excluded];
+  const excluding = () => excluded.size > 0;
+  /** Which switch hides this tag right now: 'safe' (Safe mode), 'refs' (Refs pill) or null. */
+  function hiddenBy(name) {
+    const t = tagOf(name);
+    return t?.hide && safe() ? 'safe' : t?.ref && hideRefs() ? 'refs' : null;
+  }
+  /** Tags marked "Hide in Safe mode" / "Reference" belong to their switch: 'safe' | 'refs' | null. */
+  const group = (name) => { const t = tagOf(name); return t?.hide ? 'safe' : t?.ref ? 'refs' : null; };
+  /** 'off' | 'on' (only these) | 'hide' (hide these: right-clicked, or its switch is on). */
+  const state = (name) => (picked.has(name) ? 'on' : excluded.has(name) || hiddenBy(name) ? 'hide' : 'off');
+  /** Toolbar chip: left click toggles 'on', right click toggles 'hide' (js/quickbar.js). A Safe-mode
+   *  or reference tag's chip mirrors its switch: hiding it turns the switch on, showing it turns
+   *  off every switch hiding it (so the other tags of that switch show again too). */
+  function setState(name, st) {
+    const was = state(name);
+    if (was === st) return;
+    if (group(name)) {
+      const t = tagOf(name), s = app.state.settings, pick = picked.has(name) !== (st === 'on');
+      picked.delete(name); excluded.delete(name);
+      if (st === 'on') picked.add(name);
+      if (was === 'hide' || st === 'hide') {
+        if (st === 'hide') { if (t.hide) s.safe = true; else s.hideRefs = true; }
+        else { if (t.hide) s.safe = false; if (t.ref) s.hideRefs = false; }
+        app.persist(); hideVer++; renderSafe(); render(); changed('safe');
+      } else render();
+      if (pick) changed('filter');
+      return;
+    }
+    picked.delete(name); excluded.delete(name);
+    if (st === 'on') picked.add(name); else if (st === 'hide') excluded.add(name);
+    if (was === 'hide' || st === 'hide') hideVer++;
+    render();
+    changed('filter');
+  }
+  /** Saved views: set the hides without reporting (the caller refreshes once). */
+  function setExcluded(names) { excluded.clear(); for (const n of names) if (tagOf(n)) excluded.add(n); hideVer++; render(); }
+  function setDots(on) { app.state.settings.tagDots = !!on; app.persist(); changed('dots'); }
 
-  // ---------------------------------------------------------------- panel
+  // ---------------------------------------------------------------- toolbar (js/quickbar.js draws the chips)
   function renderSegs() {
     const s = app.state.settings;
-    els.tagMatch.dataset.i = s.tagMatch === 'all' ? 1 : 0;
-    els.tagMatch.classList.toggle('dim', picked.size < 2);
-    for (const b of els.tagMatch.children) b.setAttribute('aria-checked', b.dataset.m === s.tagMatch);
-    els.btnDots.setAttribute('aria-pressed', String(dotsOn()));
-    els.btnDots.title = dotsOn() ? 'Tag dots on tiles: shown (click to hide)' : 'Tag dots on tiles: hidden (click to show)';
     els.deepMode.dataset.i = s.deep ? 1 : 0;
     for (const b of els.deepMode.children) b.setAttribute('aria-checked', (b.dataset.deep === '1') === !!s.deep);
+    window.QuickBar?.render(); // picks / match mode changed
+  }
+
+  /** Tag → count: this view's (countView) or library-wide. */
+  function counts() {
+    if (viewCounts) return viewCounts.c;
+    const c = {};
+    for (const rec of Object.values(data.files)) for (const t of rec.t) c[t] = (c[t] || 0) + 1;
+    return c;
   }
 
   function render() {
-    let counts = viewCounts?.c;
-    if (!counts) { counts = {}; for (const rec of Object.values(data.files)) for (const t of rec.t) counts[t] = (counts[t] || 0) + 1; }
     for (const n of picked) if (!tagOf(n)) picked.delete(n);
-    els.tagList.replaceChildren(...data.list.map((t) => {
-      const i = data.list.indexOf(t), n = counts[t.name] || 0;
-      const b = h('button', { class: `tag-row${picked.has(t.name) ? ' active' : ''}${viewCounts && !n ? ' none' : ''}`,
-        title: `${viewCounts ? `${n} in this view · ` : ''}Click to filter · drop files here to tag them${i < 9 ? ` · ${i + 1} toggles it on the selection` : ''}` },
-        h('i', { class: 'dot', style: `--c:${t.color}` }), h('span', {}, t.name),
-        t.hide ? h('i', { class: 'hide-mark', title: 'Hidden in Safe mode', html: EYE_OFF }) : null,
-        t.ref ? h('i', { class: 'hide-mark', title: 'Reference: hidden while references are hidden', html: REF_ICON }) : null, h('b', {}, n || ''));
-      b.onclick = () => toggle(t.name);
-      b.oncontextmenu = (e) => { e.preventDefault(); tagMenu(t, b); };
-      wireDrop(b, (paths) => {
-        const n = add(paths, t.name);
-        toast(n ? `Tagged ${n} item${n === 1 ? '' : 's'} "${t.name}"` : `Already tagged "${t.name}"`);
-      });
-      return h('li', {}, b);
-    }));
-    if (!data.list.length) els.tagList.append(h('li', { class: 'side-empty' }, 'Create a tag, then drag files onto it.'));
+    for (const n of excluded) if (!tagOf(n)) excluded.delete(n);
     renderSegs();
+  }
+
+  /** A tag's toolbar chip: drop files = tag them (the chip's own right-click = hide; Shift+right-click = tagMenu). */
+  function wireTag(b, t) {
+    wireDrop(b, (paths) => {
+      const n = add(paths, t.name);
+      toast(n ? `Tagged ${n} item${n === 1 ? '' : 's'} "${t.name}"` : `Already tagged "${t.name}"`);
+    });
   }
 
   /** Accept file drops (in-app drags and Explorer) on `el`. */
@@ -314,8 +344,9 @@ window.Tags = (() => {
 
   const taken = (name, except) => data.list.some((t) => t !== except && t.name.toLowerCase() === name.toLowerCase());
 
-  async function newTag(paths) {
-    const name = await askName(els.tagNew);
+  /** "+" chip: name a new tag inline beside `anchor` (and put it on `paths`). */
+  async function newTag(paths, anchor) {
+    const name = await askName(anchor);
     if (!name) return;
     if (taken(name)) { toast(`"${name}" already exists`); return; }
     create(name, paths);
@@ -354,6 +385,7 @@ window.Tags = (() => {
       if (taken(name, t)) { toast(`"${name}" already exists`); return; }
       for (const rec of Object.values(data.files)) rec.t = rec.t.map((x) => (x === t.name ? name : x));
       if (picked.delete(t.name)) picked.add(name);
+      if (excluded.delete(t.name)) excluded.add(name);
       t.name = name;
       commit(hides(t));
     } else if (id?.startsWith('color:')) {
@@ -368,7 +400,8 @@ window.Tags = (() => {
       }
       data.list.splice(data.list.indexOf(t), 1);
       picked.delete(t.name);
-      commit(hides(t));
+      excluded.delete(t.name);
+      commit(true);
       changed('filter');
     }
   }
@@ -385,7 +418,7 @@ window.Tags = (() => {
   }
 
   return {
-    init, listen: (fn) => { changed = fn; }, tagsOf, tagsFor, list: () => data.list, tagOf, toggle, setPicked, setMatch, setDeep, create, flip, taken, countView, dots,
+    init, listen: (fn) => { changed = fn; }, counts, wireTag, wireDrop, newTag, state, setState, menu: tagMenu, hiddenBy, group, excludedNames, excluding, setExcluded, dotsOn, setDots, EYE_OFF, REF_ICON, tagsOf, tagsFor, list: () => data.list, tagOf, toggle, setPicked, setMatch, setDeep, create, flip, taken, countView, dots,
     matchMode: () => app.state.settings.tagMatch, safe, hiding, hideRefs, isHidden, isUnsafe, isRef, markRef, autoRef, visible, ver: () => hideVer, add, remove, move, forget, hasAny, taggedUnder, filtering, match, deep, clear, pickedNames, chips,
     setDragging: (paths) => { dragging = paths; },
   };

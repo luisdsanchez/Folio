@@ -12,16 +12,21 @@ const { CacheIndex, pathOf } = require('./cacheindex');
 const { mapLimit } = require('./io');
 
 const CACHE_VERSION = 5;
+// Per-format output version: bump one when only that reader changes (re-renders just those files).
+const FORMAT_VERSION = { moko: 2, pur: 3 };
 const ART_EXTS = new Set(['psd', 'psb', 'clip', 'kra', 'krz', 'ora', 'procreate', 'moko']);
 const IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'jfif', 'gif', 'webp', 'bmp', 'tif', 'tiff', 'heic', 'avif', 'ico']);
-const PREVIEW_ONLY = new Set(['moko', 'procreate']); // dims come from a small preview, not the canvas
+const PREVIEW_ONLY = new Set(['procreate']); // dims come from a small preview, not the canvas (moko: reader returns the canvas size)
 // Sources are read and decoded once, at MASTER px; smaller sizes are scaled from that cached
 // master (~10 ms) instead of re-reading a huge file (slow on spinning disks). Larger sizes
 // (QuickLook) still come from the source.
 const MASTER = 800;
 
 const extOf = (file) => path.extname(file).slice(1).toLowerCase();
-const isVisual = (file) => IMAGE_EXTS.has(extOf(file)) || ART_EXTS.has(extOf(file));
+// Boards (PureRef): get a thumbnail (mosaic of their images, thumbs/pur.js) but are never "the artwork".
+const BOARD_EXTS = new Set(['pur']);
+const isBoard = (file) => BOARD_EXTS.has(extOf(file));
+const isVisual = (file) => IMAGE_EXTS.has(extOf(file)) || ART_EXTS.has(extOf(file)) || isBoard(file);
 const statKey = (file, st) => `${path.resolve(file).toLowerCase()}|${st.mtimeMs}|${st.size}`;
 
 class Pool {
@@ -73,7 +78,7 @@ async function shellThumb(file, size) {
 class ThumbService {
   // Generation stays modest so a folder of 100+ PSDs never swamps the machine.
   constructor(cacheDir, concurrency = Math.max(1, Math.min(3, Math.floor(os.cpus().length / 4)))) {
-    Object.assign(this, { cacheDir, concurrency, active: 0, waiting: [], inflight: new Map(), dims: new Map() });
+    Object.assign(this, { cacheDir, concurrency, active: 0, waiting: [], inflight: new Map(), dims: new Map(), none: new Set() }); // none: statKeys with no picture (this session)
     this.pool = new Pool(concurrency);
     this.fast = new Pool(1); // probes + master scaling: never stuck behind a slow render
     this.dimsFile = path.join(cacheDir, 'dims.json');
@@ -133,7 +138,8 @@ class ThumbService {
     await this.ready;
     const st = await fs.stat(file);
     const sk = statKey(file, st);
-    const key = crypto.createHash('sha1').update(`${CACHE_VERSION}|${sk}|${size}`).digest('hex');
+    if (this.none.has(sk)) throw new Error('No thumbnail'); // other files: tried once, Explorer icon instead
+    const key = crypto.createHash('sha1').update(`${CACHE_VERSION}|${FORMAT_VERSION[extOf(file)] || ''}|${sk}|${size}`).digest('hex');
     if (this.inflight.has(key)) return this.inflight.get(key);
 
     const job = (async () => {
@@ -160,7 +166,7 @@ class ThumbService {
           this._rememberDims(sk, out.width, out.height, !PREVIEW_ONLY.has(extOf(file)));
           this._rememberColor(sk, out.color);
         } else {
-          out = await shellThumb(file, size);
+          out = await shellThumb(file, size).catch((e) => { this.none.add(sk); throw e; }); // e.g. videos: Windows' frame
         }
         const ms = Date.now() - t0;
         if (process.env.EASEL_DEBUG) console.log(`[thumb] ${ms}ms ${path.basename(file)}`);
@@ -259,4 +265,4 @@ class ThumbService {
 
 const AUTO_WORKERS = Math.max(1, Math.min(3, Math.floor(os.cpus().length / 4)));
 
-module.exports = { AUTO_WORKERS, ThumbService, isVisual, extOf, ART_EXTS };
+module.exports = { AUTO_WORKERS, ThumbService, isVisual, isBoard, extOf, ART_EXTS };

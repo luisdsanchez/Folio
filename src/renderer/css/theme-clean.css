@@ -30,7 +30,7 @@ body.theme-clean .ed-kind { text-transform: none; letter-spacing: 0; }
 body.theme-clean .dp-wd { text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 600; }
 body.theme-clean :is(.dlg-head h2, .board-bar h1, .card-title, .empty h2) { letter-spacing: -.2px; }
 body.theme-clean :is(.tab-count, .fname .n, .fp-count, .sec-head b, .col-head .count, .statusbar, .insp-row strong,
-  .tag-list .tag-row b, .type-chip b, .card-price, .card-due, .card-age, .fb-suggest li b, .st-usage b) { font-variant-numeric: tabular-nums; }
+  .type-chip b, .card-price, .card-due, .card-age, .fb-suggest li b, .st-usage b) { font-variant-numeric: tabular-nums; }
 
 /* ---------- Top bar / chrome ---------- */
 body.theme-clean .tab { font-weight: 500; }
@@ -72,10 +72,7 @@ body.theme-clean .st-ctl .switch input:checked + i::after { background: var(--ac
 
 /* Subbar toggles: plain icon/text buttons, no outlined pills. */
 body.theme-clean .bar-group + .bar-group { border-left-color: var(--line); }
-body.theme-clean .refs-pill { border: 0; border-radius: 5px; background: none; color: var(--text); font-weight: 500; }
-body.theme-clean .refs-pill:hover { background: var(--panel-2); }
-body.theme-clean .refs-pill[aria-pressed="true"] { color: var(--faint); background: none; }
-body.theme-clean .refs-pill[aria-pressed="true"]:hover { color: var(--text); background: var(--panel-2); }
+body.theme-clean .hide-btn { border-radius: 4px; }
 body.theme-clean :is(.eye-toggle, .tp-dots) { border: 0; border-radius: 5px; background: none; }
 body.theme-clean :is(.eye-toggle, .tp-dots):hover { background: var(--panel-2); color: var(--text); }
 body.theme-clean :is(.eye-toggle, .tp-dots)[aria-pressed="true"] { background: var(--panel-3); color: var(--accent); }
@@ -149,7 +146,6 @@ body.theme-clean .insp-tags .chip button { border-radius: 3px; }
 body.theme-clean .type-chip { border-radius: 3px; }
 body.theme-clean .type-chip.active { background: var(--panel-3); border-color: #4d5958; }
 body.theme-clean .tag-new { border-radius: 4px; }
-body.theme-clean :is(.tag-row.drop, .tag-new.drop) { background: var(--panel-3); }
 body.theme-clean .tagpick { border-radius: 8px; background: var(--float); box-shadow: var(--float-shadow); }
 body.theme-clean .tp-list li { border-radius: 4px; }
 body.theme-clean .tp-list li.hi { background: var(--panel-3); }
@@ -227,3 +223,9 @@ body.theme-clean .kc kbd { border-radius: 4px; }
 body.theme-clean .sc-ico { border-radius: 5px; background: none; }
 body.theme-clean .st-swatches button { border-radius: 5px; }
 
+
+/* Toolbar quick chips */
+body.theme-clean .qb-chip { border-radius: 4px; }
+body.theme-clean .qb-seg { border-radius: 4px; }
+body.theme-clean .qb-seg-b { border-radius: 3px; }
+body.theme-clean .qb-new { border-radius: 4px; }

@@ -1,10 +1,9 @@
 'use strict';
-/* FilterBar: the Library's one search box. Picked tags and types show as chips inside it (the
- * Tags panel and the type chips set the same state: Tags.picked / Types.picked); plain text
- * filters names. Typing "#" suggests tags, "." suggests types (also listed on focus when empty);
- * ↑↓ + Enter/Tab picks. Between tag chips, "or"/"and" flips Any/All. Backspace on an empty box
- * drops the last chip; Esc clears the text, then every chip. A bookmark button saves the
- * filtered view to Favorites (Library.saveView). */
+/* FilterBar: the Library's one search box. Plain text filters names. Typing "#" suggests tags,
+ * "." suggests types (also listed on focus when empty); ↑↓ + Enter/Tab picks. Picked tags/types
+ * show as lit chips on the toolbar (js/quickbar.js), not in here (user: chips in the box were
+ * hard to find). Esc clears the text, then every pick; × clears all. A bookmark button saves
+ * the filtered view to Favorites (Library.saveView). */
 
 window.FilterBar = (() => {
   const { $, h } = U;
@@ -31,7 +30,7 @@ window.FilterBar = (() => {
   }
   /** Name filter text ('' while a #tag / .type is being typed). */
   const text = () => (token() ? '' : els.input.value.trim().toLowerCase());
-  const active = () => !!(text() || Tags.filtering() || Types.active());
+  const active = () => !!(text() || Tags.filtering() || Tags.excluding() || Types.active());
 
   function suggest() {
     const t = token(), empty = !els.input.value.trim();
@@ -68,8 +67,8 @@ window.FilterBar = (() => {
   function clearAll() {
     els.input.value = '';
     hide();
-    const had = Tags.filtering() || Types.active();
-    Types.setPicked([]); Tags.setPicked([]);
+    const had = Tags.filtering() || Tags.excluding() || Types.active();
+    Types.setPicked([]); Types.setExcluded([]); Tags.setPicked([]); Tags.setExcluded([]);
     if (had) opts.onChips(); else opts.onText();
   }
 
@@ -79,40 +78,21 @@ window.FilterBar = (() => {
       if (e.key === 'ArrowUp') { hi = (hi + sugg.length - 1) % sugg.length; paint(); e.preventDefault(); return; }
       if ((e.key === 'Enter' || e.key === 'Tab') && token()) { take(hi); e.preventDefault(); return; }
     }
-    if (e.key === 'Backspace' && !els.input.value) {
-      const types = Types.picked(), tags = Tags.pickedNames();
-      if (types.length) Types.toggle(types[types.length - 1]); else if (tags.length) Tags.toggle(tags[tags.length - 1]);
-      e.preventDefault();
-    } else if (e.key === 'Escape') {
+    if (e.key === 'Escape') {
       e.preventDefault(); e.stopPropagation();
       if (!els.list.hidden && els.input.value) { els.input.value = ''; hide(); opts.onText(); }
       else if (els.input.value) { els.input.value = ''; opts.onText(); }
-      else if (Tags.filtering() || Types.active()) clearAll();
+      else if (Tags.filtering() || Tags.excluding() || Types.active()) clearAll();
       else opts.onLeave();
     } else if (e.key === 'Enter') opts.onLeave();
   }
 
-  /** Chips from the shared state; called on every Library refresh. */
+  /** Buttons + placeholder from the shared state; called on every Library refresh. */
   function render() {
-    const tags = Tags.pickedNames(), all = Tags.matchMode() === 'all';
-    const chip = (label, color, remove, title) => h('span', { class: 'fb-chip', style: color ? `--c:${color}` : null, title },
-      color ? h('i', { class: 'dot' }) : null, label,
-      h('button', { 'aria-label': `Remove ${label}`, onclick: (e) => { e.stopPropagation(); remove(); } }, '×'));
-    const out = [];
-    tags.forEach((n, i) => {
-      if (i) {
-        const j = h('button', { class: 'fb-join', title: all ? 'Files with all of these tags (click: any of them)' : 'Files with any of these tags (click: all of them)' }, all ? 'and' : 'or');
-        j.onclick = (e) => { e.stopPropagation(); Tags.setMatch(all ? 'any' : 'all'); };
-        out.push(j);
-      }
-      out.push(chip(`#${n}`, Tags.tagOf(n)?.color, () => Tags.toggle(n)));
-    });
-    for (const x of Types.picked()) out.push(chip(`.${x}`, null, () => Types.toggle(x)));
-    els.chips.replaceChildren(...out);
     const on = active();
     els.save.hidden = !on;
     els.clear.hidden = !on;
-    els.input.placeholder = out.length ? 'Add #tag, .type or a name' : Tags.deep() ? 'Search this folder + subfolders (#tag, .type)' : 'Search this folder (#tag, .type)';
+    els.input.placeholder = Tags.deep() ? 'Search this folder + subfolders (#tag, .type)' : 'Search this folder (#tag, .type)';
     els.bar.classList.toggle('on', on);
   }
 

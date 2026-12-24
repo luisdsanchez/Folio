@@ -4,6 +4,22 @@
 
 window.Changelog = [
   {
+    version: '0.3.0', title: 'Tag chips and more thumbnails', date: 'Dec 25, 2026',
+    groups: [
+      ['New', [
+        'Tags are chips on the toolbar beside the folder path: click = show only these, right-click = hide these, drop files on one to tag them, "+" makes a new tag',
+        'File types have their own bar at the bottom of the Library, and remember what you picked or hid between restarts',
+        'Both chip rows scroll sideways with the wheel or by dragging; a fade shows when there are more',
+        'PureRef boards (.pur) get a thumbnail: a mosaic of the board\'s first images, and a PUR type chip without turning on Other files',
+        'Thumbnails for Blender (.blend) and Aseprite files; Moko files show their layers instead of the small preview',
+      ]],
+      ['Changed', [
+        'Bigger search box',
+        'Info panel shows only the selection\'s details; tag dots switch moved to Settings › Library',
+      ]],
+    ],
+  },
+  {
     version: '0.2.2', title: 'Smarter duplicate finder', date: 'Dec 23, 2026',
     groups: [
       ['Changed', [

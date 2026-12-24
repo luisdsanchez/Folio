@@ -1,6 +1,6 @@
 'use strict';
 // Minimal ZIP reader: pulls one entry out of a zip without reading the whole
-// archive. Used for Krita (.kra), OpenRaster (.ora) and Procreate (.procreate).
+// archive. Used for Krita (.kra), OpenRaster (.ora), Procreate (.procreate) and Moko (.moko).
 
 const fs = require('fs/promises');
 const zlib = require('zlib');
@@ -118,4 +118,18 @@ async function extract(file, candidates, maxBytes = Infinity) {
   }
 }
 
-module.exports = { extract, head };
+/** Every entry of `file` whose name passes `want(name)` → Map name → Buffer (one open, in file order). */
+async function readMany(file, want) {
+  const fh = await fs.open(file, 'r');
+  try {
+    const { size } = await fh.stat();
+    const out = new Map();
+    const entries = (await listEntries(fh, size)).filter((en) => want(en.name.replace(/\\/g, '/'))).sort((a, b) => a.localOff - b.localOff);
+    for (const en of entries) out.set(en.name.replace(/\\/g, '/'), await readEntry(fh, en));
+    return out;
+  } finally {
+    await fh.close();
+  }
+}
+
+module.exports = { extract, head, readMany };

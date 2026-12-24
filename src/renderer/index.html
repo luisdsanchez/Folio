@@ -60,6 +60,11 @@
       <div class="lib-main">
         <div class="toolbar">
           <div class="crumbs" id="crumbs"></div>
+          <div class="hidebar" role="group" aria-label="What's hidden">
+            <button class="hide-btn" id="btnSafe" aria-pressed="false"><svg class="eye" viewBox="0 0 24 24"><path d="M2.5 12C3.5 9.2 7 5 12 5s8.5 4.2 9.5 7c-1 2.8-4.5 7-9.5 7s-8.5-4.2-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-shut" viewBox="0 0 24 24"><path d="M3 10c2.4 3.4 5.4 5 9 5s6.6-1.6 9-5"/><path d="M5.8 13.3l-1.6 2.1M9.2 14.6l-.7 2.5M14.8 14.6l.7 2.5M18.2 13.3l1.6 2.1"/></svg><span>Safe mode</span></button>
+            <button class="hide-btn" id="btnRefs" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/><path class="slash" d="M4 3.5l16 17"/></svg><span>Hide refs</span></button>
+          </div>
+          <div class="quickbar" id="quickBar"></div>
           <button class="icon-btn star" id="btnStar" title="Add folder to favorites" aria-label="Add folder to favorites" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
           <div class="filterbar" id="filterBar">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
@@ -84,10 +89,6 @@
           </label>
           <button class="chip-btn" id="sortDir" title="Toggle sort direction" aria-label="Toggle sort direction">↑ Asc</button>
           <div class="spacer"></div>
-          <div class="bar-group" aria-label="What's hidden">
-            <button class="refs-pill" id="btnRefs" aria-pressed="true" aria-label="Hide references"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/><path class="slash" d="M4 3.5l16 17"/></svg><span>Refs</span></button>
-            <button class="eye-toggle" id="btnSafe" aria-pressed="false" aria-label="Safe mode"><svg class="eye" viewBox="0 0 24 24"><path d="M2.5 12C3.5 9.2 7 5 12 5s8.5 4.2 9.5 7c-1 2.8-4.5 7-9.5 7s-8.5-4.2-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-shut" viewBox="0 0 24 24"><path d="M3 10c2.4 3.4 5.4 5 9 5s6.6-1.6 9-5"/><path d="M5.8 13.3l-1.6 2.1M9.2 14.6l-.7 2.5M14.8 14.6l.7 2.5M18.2 13.3l1.6 2.1"/></svg></button>
-          </div>
           <div class="bar-group" aria-label="Tools">
             <button class="eye-toggle" id="btnDupes" title="Find duplicates: exact copies in this folder and all subfolders" aria-label="Find duplicates"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
             <button class="eye-toggle" id="btnStacks" aria-pressed="true" aria-label="Stack versions"><svg viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12.5l8.5 4.5 8.5-4.5"/><path d="M3.5 16.5l8.5 4.5 8.5-4.5" opacity=".55"/></svg></button>
@@ -116,22 +117,11 @@
           </div>
           <div class="grid-fade off" id="gridFade" aria-hidden="true"></div>
         </div>
+        <div class="quickbar typebar" id="typeBar" aria-label="File types"></div>
         <footer class="statusbar" id="status"></footer>
       </div>
-      <aside class="rpanel closed" id="rpanel" aria-label="Details and tags">
+      <aside class="rpanel closed" id="rpanel" aria-label="Details">
         <div class="inspector" id="inspector" data-scroller></div>
-        <section class="tagpanel" aria-label="Tags">
-          <div class="type-list" id="typeList" aria-label="File types (this folder and all subfolders)" hidden></div>
-          <div class="tp-head">
-            <h3>Tags</h3>
-            <button class="tp-dots" id="btnDots" aria-pressed="true" aria-label="Tag dots on tiles"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="11" cy="8.5" r="1.6" fill="currentColor"/></svg></button>
-            <div class="seg text" id="tagMatch" role="radiogroup" aria-label="Files with any or all picked tags" title="Several tags picked: files with any of them, or all of them">
-              <button data-m="any" role="radio">Any</button><button data-m="all" role="radio">All</button>
-            </div>
-          </div>
-          <ul class="side-list tag-list" id="tagList" data-scroller></ul>
-          <button class="tag-new" id="tagNew" title="New tag (drop files here to tag them with it)">+ New tag</button>
-        </section>
       </aside>
     </section>
 
@@ -246,6 +236,7 @@
   <script src="js/types.js"></script>
   <script src="js/tagpick.js"></script>
   <script src="js/filterbar.js"></script>
+  <script src="js/quickbar.js"></script>
   <script src="js/inspector.js"></script>
   <script src="js/shelf.js"></script>
   <script src="js/incoming.js"></script>

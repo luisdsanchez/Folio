@@ -55,6 +55,7 @@
   window.Tags.init(app);
   window.Update.init(app);
   window.Types.init(app);
+  window.QuickBar.init();
   window.Board.init(app);
   window.Inspector.init(app);
   const sv = window.Settings.get('startView');

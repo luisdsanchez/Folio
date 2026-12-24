@@ -230,9 +230,9 @@ window.Library = (() => {
   // ---------------------------------------------------------------- saved views (filtered favorites)
   /** The filter as it stands: folder + subfolders switch + tags (any/all) + types + name text. */
   function currentView() {
-    return { path: listing.path, deep: Tags.deep(), tags: Tags.pickedNames(), match: Tags.matchMode(), types: Types.picked(), q: FilterBar.raw() };
+    return { path: listing.path, deep: Tags.deep(), tags: Tags.pickedNames(), match: Tags.matchMode(), types: Types.picked(), hideTags: Tags.excludedNames(), hideTypes: Types.excluded(), q: FilterBar.raw() };
   }
-  const viewLabel = (v) => [basename(v.path), ...v.tags.map((t) => `#${t}`), ...v.types.map((x) => `.${x}`), v.q && `“${v.q}”`].filter(Boolean).join(' ');
+  const viewLabel = (v) => [basename(v.path), ...v.tags.map((t) => `#${t}`), ...v.types.map((x) => `.${x}`), ...(v.hideTags || []).map((t) => `−#${t}`), ...(v.hideTypes || []).map((x) => `−.${x}`), v.q && `“${v.q}”`].filter(Boolean).join(' ');
   function saveView() {
     if (!listing) return;
     const v = currentView();
@@ -277,13 +277,15 @@ window.Library = (() => {
     if (v.match) app.state.settings.tagMatch = v.match;
     Tags.setPicked(v.tags || []);
     Types.setPicked(v.types || []);
+    Tags.setExcluded(v.hideTags || []);
+    Types.setExcluded(v.hideTypes || []);
     const same = listing?.path === v.path;
     if (!same && !(await navigate(v.path))) return;
     FilterBar.setText(v.q || '');
     if (same) { deep = null; tagsChanged('filter'); } else if (v.q) refresh();
     markActiveSide();
   }
-  const isView = (v) => !!listing && JSON.stringify({ ...currentView() }) === JSON.stringify({ path: v.path, deep: v.deep, tags: v.tags, match: v.match, types: v.types, q: v.q });
+  const isView = (v) => !!listing && JSON.stringify({ ...currentView() }) === JSON.stringify({ path: v.path, deep: v.deep, tags: v.tags, match: v.match, types: v.types, hideTags: v.hideTags || [], hideTypes: v.hideTypes || [], q: v.q });
 
   function markActiveSide() {
     const norm = (p) => p?.replace(/\\$/, '').toLowerCase();
@@ -521,7 +523,7 @@ window.Library = (() => {
     const tagged = Tags.filtering() ? Tags.match : null;
     const pool = deep?.dir === listing.path && (deep.full ? Tags.deep() : Tags.filtering()) ? listing.entries.concat(deep.entries) : listing.entries;
     hiddenN = 0;
-    const shown = pool.filter((e) => (showAll || e.isDir || e.visual) &&(!q || e.name.toLowerCase().includes(q))
+    const shown = pool.filter((e) => (showAll || e.isDir || e.listed) &&(!q || e.name.toLowerCase().includes(q))
       && (e.isDir || ((!tagged || tagged(e)) && Types.ok(e))) // folders stay: they're navigation
       && !(Tags.isHidden(e.path) && ++hiddenN)); // Safe mode
     countView();
@@ -560,7 +562,7 @@ window.Library = (() => {
       if (job !== countJob || !listing) return;
       const full = deep?.dir === listing.path && deep.full && Tags.deep();
       const base = (full ? listing.entries.concat(deep.entries) : listing.entries)
-        .filter((e) => (Types.showAll() || e.isDir || e.visual) && !Tags.isHidden(e.path));
+        .filter((e) => (Types.showAll() || e.isDir || e.listed) && !Tags.isHidden(e.path));
       Tags.countView(base);
     });
   }
@@ -767,7 +769,16 @@ window.Library = (() => {
         onFail: () => { img.remove(); art.style.background = ''; el.classList.add('noimg'); art.append(icon('file')); },
       }));
     } else {
-      art.append(icon('file'));
+      // Other files: a picture when there is one (Blender preview, Aseprite frame, Windows'
+      // video frame…), else the Explorer icon for the type (Blender, Notepad, PDF reader…).
+      const img = h('img', { alt: '', draggable: 'false', decoding: 'async' });
+      const ico = h('img', { class: 'type-ico', alt: '', draggable: 'false', src: U.iconUrl(e.path, 'large') }); // easel://icon: exempt from the loader
+      art.append(ico);
+      el._cancels.push(U.loader.img(img, thumbUrl(e.path, e.mtime, thumbPx(e, i)), {
+        onLoad: () => { ico.remove(); art.append(img); el.classList.remove('noimg'); el._img = img; },
+        onFail: () => img.remove(),
+        anchor: art, // img isn't in the page until it loads
+      }));
     }
     el.append(art,
       h('div', { class: 'cap' }, h('span', { class: `ext ext-${e.ext}` }, e.ext || 'file'), h('span', { class: 'nm' }, e.name)));
@@ -933,7 +944,7 @@ window.Library = (() => {
     const e = many ? null : sel.current() || Shelf.picked();
     els.status.replaceChildren(...[ // replaceChildren would print a null as "null"
       h('span', {}, `${plural(files, 'file')}${dirs ? `, ${plural(dirs, 'folder')}` : ''}${Tags.deep() ? scanning ? ' · scanning subfolders…' : ' · with subfolders' : ''}`),
-      hiddenN ? h('span', { class: 'st-hidden', title: 'Hidden by Safe mode or the references switch' }, `${hiddenN} hidden`) : null,
+      hiddenN ? h('span', { class: 'st-hidden', title: 'Hidden by Safe mode, the references switch or tags set to hide' }, `${hiddenN} hidden`) : null,
       ...(many ? [h('strong', {}, `${many.length} selected`), h('span', {}, fmtSize(many.reduce((s, x) => s + (x.size || 0), 0)))]
         : e ? [h('strong', {}, e.name), e.isDir ? null : h('span', {}, fmtSize(e.size)), h('span', {}, `Modified ${fmtDateTime(e.mtime)}`)] : []),
     ].filter(Boolean));
